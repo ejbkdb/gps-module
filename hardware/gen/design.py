@@ -192,8 +192,16 @@ SILK = [  # (x, y, text, size, side)
 ]
 TP_LABEL_DY = 1.5   # labels below the test pads
 
+# Break-away panel sized to JLC's cheapest standard PCB tier (<= 100 x 100 mm):
+# 2 x 2 boards in JLC's <= 100 x 100 mm tier: 2 mm gaps, 5 mm frame, padded to 99.5 x 99.5
+# (margin for the outline width). The bottom row is rotated 180 deg so facing edges are
+# antenna keep-out <-> the empty strip under J1: every tab lands on copper-free board edge.
+PANEL = dict(rows=2, cols=2, space=2.0, frame=5.0, size=(99.5, 99.5), alternation="rows")
+
 # KiKit tab annotations on the edge: away from USB-C/JST mouths and both antennas.
-PANEL_TABS = [(0.0, 3.0, 180), (6.0, 0.0, 90), (12.0, 0.0, 90), (4.0, 20.0, 270), (9.0, 20.0, 270)]
+# No side tabs (the right edge has E73 lands 0.3 mm from the edge, the left edge is the J1 mouth).
+# Top-edge tabs go to the frame; bottom-edge tabs meet the rotated row's bottom edge.
+PANEL_TABS = [(6.0, 0.0, 90), (12.0, 0.0, 90), (4.0, 20.0, 270), (9.0, 20.0, 270), (34.0, 20.0, 270)]
 
 EXTERNAL = [
     ("Battery", "Adafruit", "1570", "Protected 1S LiPo 100 mAh, JST-PH lead (plugs into J1)",

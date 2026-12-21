@@ -21,7 +21,7 @@ Source of truth: `hardware/gen/design.py`. B03 (BMD-350 + Flywoo GPS on a cable)
 | Parts | 11 on top, 25 on the bottom, 6 bare test pads. JLC needs **two-sided assembly** |
 | Routing | Freerouting: 54 vias, 281 mm on F.Cu, 421 mm on B.Cu, plus 15 GND stitching vias |
 | Checks | ERC 0, DRC 0 (courtyard checks on), 0 unconnected, schematic/PCB parity OK (`checks/B04/`) |
-| Panel | 3 × 2 with a 5 mm frame, mouse-bites on the GPS end only (`manufacturing/B04/jlc-panel/`) |
+| Panel | **2 × 2 in 99.5 × 99.5 mm**, JLC's ≤ 100 mm tier. 5 mm frame with rails, fiducials and tooling holes. The bottom row is rotated 180°, so every tab lands on copper-free board edge (`manufacturing/B04/jlc-panel/`, cost in `docs/COST-B04.md`) |
 
 ## Layout (top view)
 

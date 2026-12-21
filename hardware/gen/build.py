@@ -708,9 +708,10 @@ def panel_assembly(panel, outdir):
 
 
 def build_panel():
-    """3 x 2 JLC panel: 5 mm frame, mouse-bite tabs on the side edges only
-    (none near the antenna or the connector mouths), 3 tooling holes, 3 fiducials."""
+    """Break-away panel (design.PANEL): frame, mouse-bite tabs from design.PANEL_TABS
+    (none near the antennas or connector mouths), 3 tooling holes, 3 fiducials."""
     import pcbnew
+    P = D.PANEL
     work = HW.parent / "build" / "panel"
     work.mkdir(parents=True, exist_ok=True)
     board = pcbnew.LoadBoard(str(PCB))
@@ -726,13 +727,16 @@ def build_panel():
     board.Save(str(src))
     panel = work / f"{NAME}-{D.REV}-panel.kicad_pcb"
     subprocess.run(["kikit", "panelize",
-                    "--layout", "grid; rows: 2; cols: 3; space: 2mm; renameref: {orig}_{n}",
+                    "--layout", f"grid; rows: {P['rows']}; cols: {P['cols']}; space: {P['space']}mm; "
+                               f"alternation: {P.get('alternation', 'none')}; renameref: {{orig}}_{{n}}",
                     "--tabs", "annotation",
                     "--cuts", "mousebites; drill: 0.5mm; spacing: 0.8mm; offset: 0mm",
-                    "--framing", "frame; width: 5mm; space: 2mm",
+                    "--framing", f"frame; width: {P['frame']}mm; space: {P['space']}mm; "
+                                 f"mintotalwidth: {P['size'][0]}mm; maxtotalwidth: {P['size'][0]}mm; "
+                                 f"mintotalheight: {P['size'][1]}mm; maxtotalheight: {P['size'][1]}mm",
                     "--tooling", "3hole; hoffset: 2.5mm; voffset: 2.5mm; size: 1.152mm",
                     "--fiducials", "3fid; hoffset: 6mm; voffset: 2.5mm; coppersize: 1mm; opening: 2mm",
-                    "--text", f"simple; text: RC15 {D.REV} 3x2; anchor: mt; voffset: 2.5mm; hjustify: center; vjustify: center",
+                    "--text", f"simple; text: RC15 {D.REV} {P['cols']}x{P['rows']}; anchor: mt; voffset: 2.5mm; hjustify: center; vjustify: center",
                     "--post", "millradius: 1mm",
                     str(src), str(panel)], check=True)
     subprocess.run(["kikit", "fab", "jlcpcb", "--no-drc", "--no-assembly", str(panel), str(OUT / "jlc-panel")], check=True)
