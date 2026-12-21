@@ -20,3 +20,4 @@ manufacturing/**/gerber/
 manufacturing/**/gerbers/
 hardware/~*.lck
 hardware/*.kicad_dru
+backups/

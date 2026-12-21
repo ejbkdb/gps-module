@@ -56,9 +56,11 @@ RUN west init -m https://github.com/zephyrproject-rtos/zephyr --mr ${ZEPHYR_VERS
     && pip install --no-cache-dir -r zephyr/scripts/requirements-base.txt \
     && chmod -R a+rX /opt/zephyrproject
 ENV ZEPHYR_BASE=/opt/zephyrproject/zephyr
+# Record zephyr.base now so west never needs to write into the read-only tree.
+RUN cd /opt/zephyrproject && west config zephyr.base zephyr && west config zephyr.base-prefer configfile
 
 # pyOCD target pack is built in for nRF52832; cache dir must be writable.
-ENV PYOCD_CACHE_DIR=/tmp/pyocd XDG_CACHE_HOME=/tmp/cache HOME=/home/kicad
+ENV PYOCD_CACHE_DIR=/tmp/pyocd XDG_CACHE_HOME=/tmp HOME=/home/kicad
 RUN git config --system --add safe.directory '*'
 
 USER kicad
