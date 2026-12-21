@@ -1,0 +1,1038 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<export version="E">
+  <design>
+    <source>Hardware/RC15.kicad_sch</source>
+    <date>2026-12-19T23:53:23</date>
+    <tool>Eeschema 10.0.8</tool>
+    <sheet number="1" name="/" tstamps="/">
+      <title_block>
+        <title>RC15   /   Flywoo GPS speed logger</title>
+        <company/>
+        <rev>B02</rev>
+        <date>2026-12-19</date>
+        <source>RC15.kicad_sch</source>
+        <comment number="1" value="Prototype review  |  15 x 15 mm  |  Protected 1S battery"/>
+        <comment number="2" value=""/>
+        <comment number="3" value=""/>
+        <comment number="4" value=""/>
+        <comment number="5" value=""/>
+        <comment number="6" value=""/>
+        <comment number="7" value=""/>
+        <comment number="8" value=""/>
+        <comment number="9" value=""/>
+      </title_block>
+    </sheet>
+  </design>
+  <components>
+    <comp ref="C1">
+      <value>4.7uF 16V X5R</value>
+      <footprint>RC15:C0603_C1</footprint>
+      <fields>
+        <field name="Footprint">RC15:C0603_C1</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="RC15" part="C1" description=""/>
+      <property name="Sheetname" value="RC15"/>
+      <property name="Sheetfile" value="RC15.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>4363a30f-2166-5ac7-a501-e6f5b914c0eb</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C2">
+      <value>4.7uF 16V X5R</value>
+      <footprint>RC15:C0603_C2</footprint>
+      <fields>
+        <field name="Footprint">RC15:C0603_C2</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="RC15" part="C2" description=""/>
+      <property name="Sheetname" value="RC15"/>
+      <property name="Sheetfile" value="RC15.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>18af0bc6-4c94-57cb-91ea-17c756906eee</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C3">
+      <value>100nF 16V X7R</value>
+      <footprint>RC15:C0402_C3</footprint>
+      <fields>
+        <field name="Footprint">RC15:C0402_C3</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="RC15" part="C3" description=""/>
+      <property name="Sheetname" value="RC15"/>
+      <property name="Sheetfile" value="RC15.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>d98d840a-91d4-59b2-8af4-2f6a814c8684</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C4">
+      <value>100nF 16V X7R</value>
+      <footprint>RC15:C0402_C4</footprint>
+      <fields>
+        <field name="Footprint">RC15:C0402_C4</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="RC15" part="C4" description=""/>
+      <property name="Sheetname" value="RC15"/>
+      <property name="Sheetfile" value="RC15.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>59def57a-480b-5bca-b263-649365066fa7</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C5">
+      <value>1uF 25V X5R</value>
+      <footprint>RC15:C0402_C5</footprint>
+      <fields>
+        <field name="Footprint">RC15:C0402_C5</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="RC15" part="C5" description=""/>
+      <property name="Sheetname" value="RC15"/>
+      <property name="Sheetfile" value="RC15.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>e3201bdb-e035-58a4-96ec-8829e6f4fe89</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="D1">
+      <value>Green LED</value>
+      <footprint>RC15:LED0402_D1</footprint>
+      <fields>
+        <field name="Footprint">RC15:LED0402_D1</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="RC15" part="D1" description=""/>
+      <property name="Sheetname" value="RC15"/>
+      <property name="Sheetfile" value="RC15.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>b5eb20d7-7dbb-5425-a93b-0b0040359f64</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="FB1">
+      <value>60R at 100MHz</value>
+      <footprint>RC15:FB0402_FB1</footprint>
+      <fields>
+        <field name="Footprint">RC15:FB0402_FB1</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="RC15" part="FB1" description=""/>
+      <property name="Sheetname" value="RC15"/>
+      <property name="Sheetfile" value="RC15.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>96001570-e7dc-5e98-99d3-b7891a47b862</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="J1">
+      <value>Battery lead</value>
+      <footprint>RC15:WirePair_J1</footprint>
+      <fields>
+        <field name="Footprint">RC15:WirePair_J1</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="RC15" part="J1" description=""/>
+      <property name="Sheetname" value="RC15"/>
+      <property name="Sheetfile" value="RC15.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>2a748549-dd5b-59e7-b47d-d522e9e6dfcc</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="J2">
+      <value>SWD 1.27 mm</value>
+      <footprint>RC15:Pogo5_J2</footprint>
+      <fields>
+        <field name="Footprint">RC15:Pogo5_J2</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="RC15" part="J2" description=""/>
+      <property name="Sheetname" value="RC15"/>
+      <property name="Sheetfile" value="RC15.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>f1fc4d4e-2f12-549e-ae92-fb71c2c2fd14</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+            <pin num="3"/>
+            <pin num="5"/>
+            <pin num="4"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="J3">
+      <value>Flywoo cable</value>
+      <footprint>RC15:GPS4_J3</footprint>
+      <fields>
+        <field name="Footprint">RC15:GPS4_J3</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="RC15" part="J3" description=""/>
+      <property name="Sheetname" value="RC15"/>
+      <property name="Sheetfile" value="RC15.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>87ab163a-5931-59fc-a537-41bd0688408c</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+            <pin num="4"/>
+            <pin num="3"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="Q1">
+      <value>AO3401A</value>
+      <footprint>RC15:SOT23-3_Q1</footprint>
+      <fields>
+        <field name="Footprint">RC15:SOT23-3_Q1</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="RC15" part="Q1" description=""/>
+      <property name="Sheetname" value="RC15"/>
+      <property name="Sheetfile" value="RC15.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>3a571a1f-e3f1-5cbf-8794-9f989a47244d</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+            <pin num="3"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R1">
+      <value>100k 1%</value>
+      <footprint>RC15:R0402_R1</footprint>
+      <fields>
+        <field name="Footprint">RC15:R0402_R1</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="RC15" part="R1" description=""/>
+      <property name="Sheetname" value="RC15"/>
+      <property name="Sheetfile" value="RC15.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>e1b79265-1120-59e4-8bdc-8041113c5db1</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R2">
+      <value>100k 1%</value>
+      <footprint>RC15:R0402_R2</footprint>
+      <fields>
+        <field name="Footprint">RC15:R0402_R2</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="RC15" part="R2" description=""/>
+      <property name="Sheetname" value="RC15"/>
+      <property name="Sheetfile" value="RC15.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>f35a6b6d-6367-5939-9082-f04f64a7a911</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R3">
+      <value>470R 1%</value>
+      <footprint>RC15:R0402_R3</footprint>
+      <fields>
+        <field name="Footprint">RC15:R0402_R3</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="RC15" part="R3" description=""/>
+      <property name="Sheetname" value="RC15"/>
+      <property name="Sheetfile" value="RC15.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>43145e3b-ab8b-5d21-8398-c7ddbeb07613</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R4">
+      <value>470R 1%</value>
+      <footprint>RC15:R0402_R4</footprint>
+      <fields>
+        <field name="Footprint">RC15:R0402_R4</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="RC15" part="R4" description=""/>
+      <property name="Sheetname" value="RC15"/>
+      <property name="Sheetfile" value="RC15.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>6c8b8fe8-d8e9-52ef-b49e-eab2fc88ad48</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R5">
+      <value>1k 1%</value>
+      <footprint>RC15:R0402_R5</footprint>
+      <fields>
+        <field name="Footprint">RC15:R0402_R5</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="RC15" part="R5" description=""/>
+      <property name="Sheetname" value="RC15"/>
+      <property name="Sheetfile" value="RC15.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>bde8ce9e-2cf8-5642-9b98-505bcc23c30b</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R6">
+      <value>100k 1%</value>
+      <footprint>RC15:R0402_R6</footprint>
+      <fields>
+        <field name="Footprint">RC15:R0402_R6</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="RC15" part="R6" description=""/>
+      <property name="Sheetname" value="RC15"/>
+      <property name="Sheetfile" value="RC15.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>84f08ea6-4a6a-5ba1-b7f7-f649e6638fb8</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="U1">
+      <value>BMD-350-A-R</value>
+      <footprint>RC15:BMD350_U1</footprint>
+      <fields>
+        <field name="Footprint">RC15:BMD350_U1</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="RC15" part="U1" description=""/>
+      <property name="Sheetname" value="RC15"/>
+      <property name="Sheetfile" value="RC15.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>a45b2535-edc8-53f7-816f-116f2ac20cae</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+            <pin num="3"/>
+            <pin num="4"/>
+            <pin num="5"/>
+            <pin num="6"/>
+            <pin num="7"/>
+            <pin num="8"/>
+            <pin num="9"/>
+            <pin num="10"/>
+            <pin num="11"/>
+            <pin num="12"/>
+            <pin num="13"/>
+            <pin num="14"/>
+            <pin num="15"/>
+            <pin num="16"/>
+            <pin num="17"/>
+            <pin num="18"/>
+            <pin num="19"/>
+            <pin num="20"/>
+            <pin num="21"/>
+            <pin num="22"/>
+            <pin num="23"/>
+            <pin num="24"/>
+            <pin num="47"/>
+            <pin num="46"/>
+            <pin num="45"/>
+            <pin num="44"/>
+            <pin num="43"/>
+            <pin num="42"/>
+            <pin num="41"/>
+            <pin num="40"/>
+            <pin num="39"/>
+            <pin num="38"/>
+            <pin num="37"/>
+            <pin num="36"/>
+            <pin num="35"/>
+            <pin num="34"/>
+            <pin num="33"/>
+            <pin num="32"/>
+            <pin num="31"/>
+            <pin num="30"/>
+            <pin num="29"/>
+            <pin num="28"/>
+            <pin num="27"/>
+            <pin num="26"/>
+            <pin num="25"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="U2">
+      <value>SN74LVC1G17DBVR</value>
+      <footprint>RC15:SOT23-5_U2</footprint>
+      <fields>
+        <field name="Footprint">RC15:SOT23-5_U2</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="RC15" part="U2" description=""/>
+      <property name="Sheetname" value="RC15"/>
+      <property name="Sheetfile" value="RC15.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>9ba57ba0-de44-5462-91ca-255f7895b236</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+            <pin num="3"/>
+            <pin num="5"/>
+            <pin num="4"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="U3">
+      <value>ME6211C33M5G-N</value>
+      <footprint>RC15:SOT23-5_U3</footprint>
+      <fields>
+        <field name="Footprint">RC15:SOT23-5_U3</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="RC15" part="U3" description=""/>
+      <property name="Sheetname" value="RC15"/>
+      <property name="Sheetfile" value="RC15.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>8dca9d1d-8201-586f-886f-1878476c70c3</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+            <pin num="3"/>
+            <pin num="5"/>
+            <pin num="4"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+  </components>
+  <libparts>
+    <libpart lib="RC15" part="C1">
+      <fields>
+        <field name="Reference">C</field>
+        <field name="Value">4.7uF 16V X5R</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="RC15" part="C2">
+      <fields>
+        <field name="Reference">C</field>
+        <field name="Value">4.7uF 16V X5R</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="RC15" part="C3">
+      <fields>
+        <field name="Reference">C</field>
+        <field name="Value">100nF 16V X7R</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="RC15" part="C4">
+      <fields>
+        <field name="Reference">C</field>
+        <field name="Value">100nF 16V X7R</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="RC15" part="C5">
+      <fields>
+        <field name="Reference">C</field>
+        <field name="Value">1uF 25V X5R</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="RC15" part="D1">
+      <fields>
+        <field name="Reference">D</field>
+        <field name="Value">Green LED</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="K" type="passive"/>
+        <pin num="2" name="A" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="RC15" part="FB1">
+      <fields>
+        <field name="Reference">FB</field>
+        <field name="Value">60R at 100MHz</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="RC15" part="J1">
+      <fields>
+        <field name="Reference">J</field>
+        <field name="Value">Battery lead</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="RED+" type="power_out"/>
+        <pin num="2" name="BLK-" type="power_out"/>
+      </pins>
+    </libpart>
+    <libpart lib="RC15" part="J2">
+      <fields>
+        <field name="Reference">J</field>
+        <field name="Value">SWD 1.27 mm</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="SWDIO" type="passive"/>
+        <pin num="2" name="RESET_N" type="passive"/>
+        <pin num="3" name="SWCLK" type="passive"/>
+        <pin num="4" name="GND" type="passive"/>
+        <pin num="5" name="3V3" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="RC15" part="J3">
+      <fields>
+        <field name="Reference">J</field>
+        <field name="Value">Flywoo cable</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="GPS+" type="passive"/>
+        <pin num="2" name="GND" type="passive"/>
+        <pin num="3" name="FROM_TX" type="output"/>
+        <pin num="4" name="TO_RX" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="RC15" part="Q1">
+      <fields>
+        <field name="Reference">Q</field>
+        <field name="Value">AO3401A</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="G" type="passive"/>
+        <pin num="2" name="S" type="passive"/>
+        <pin num="3" name="D" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="RC15" part="R1">
+      <fields>
+        <field name="Reference">R</field>
+        <field name="Value">100k 1%</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="RC15" part="R2">
+      <fields>
+        <field name="Reference">R</field>
+        <field name="Value">100k 1%</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="RC15" part="R3">
+      <fields>
+        <field name="Reference">R</field>
+        <field name="Value">470R 1%</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="RC15" part="R4">
+      <fields>
+        <field name="Reference">R</field>
+        <field name="Value">470R 1%</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="RC15" part="R5">
+      <fields>
+        <field name="Reference">R</field>
+        <field name="Value">1k 1%</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="RC15" part="R6">
+      <fields>
+        <field name="Reference">R</field>
+        <field name="Value">100k 1%</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="RC15" part="U1">
+      <fields>
+        <field name="Reference">U</field>
+        <field name="Value">BMD-350-A-R</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="GND" type="power_in"/>
+        <pin num="2" name="GND" type="power_in"/>
+        <pin num="3" name="GND" type="power_in"/>
+        <pin num="4" name="SWCLK" type="input"/>
+        <pin num="5" name="SWDIO" type="bidirectional"/>
+        <pin num="6" name="P0.20" type="bidirectional"/>
+        <pin num="7" name="P0.21" type="bidirectional"/>
+        <pin num="8" name="P0.18" type="bidirectional"/>
+        <pin num="9" name="P0.16" type="bidirectional"/>
+        <pin num="10" name="P0.17" type="bidirectional"/>
+        <pin num="11" name="P0.15" type="bidirectional"/>
+        <pin num="12" name="P0.13" type="bidirectional"/>
+        <pin num="13" name="P0.12" type="bidirectional"/>
+        <pin num="14" name="P0.14" type="bidirectional"/>
+        <pin num="15" name="GND" type="power_in"/>
+        <pin num="16" name="P0.09" type="bidirectional"/>
+        <pin num="17" name="P0.10" type="bidirectional"/>
+        <pin num="18" name="P0.11" type="bidirectional"/>
+        <pin num="19" name="P0.06" type="bidirectional"/>
+        <pin num="20" name="P0.08" type="bidirectional"/>
+        <pin num="21" name="P0.05" type="bidirectional"/>
+        <pin num="22" name="P0.07" type="bidirectional"/>
+        <pin num="23" name="P0.01" type="bidirectional"/>
+        <pin num="24" name="P0.00" type="bidirectional"/>
+        <pin num="25" name="VDD" type="power_in"/>
+        <pin num="26" name="GND" type="power_in"/>
+        <pin num="27" name="P0.04" type="bidirectional"/>
+        <pin num="28" name="P0.02" type="bidirectional"/>
+        <pin num="29" name="P0.30" type="bidirectional"/>
+        <pin num="30" name="P0.31" type="bidirectional"/>
+        <pin num="31" name="P0.29" type="bidirectional"/>
+        <pin num="32" name="P0.27" type="bidirectional"/>
+        <pin num="33" name="P0.25" type="bidirectional"/>
+        <pin num="34" name="P0.26" type="bidirectional"/>
+        <pin num="35" name="P0.23" type="bidirectional"/>
+        <pin num="36" name="P0.24" type="bidirectional"/>
+        <pin num="37" name="GND" type="power_in"/>
+        <pin num="38" name="GND" type="power_in"/>
+        <pin num="39" name="GND" type="power_in"/>
+        <pin num="40" name="GND" type="power_in"/>
+        <pin num="41" name="P0.22" type="bidirectional"/>
+        <pin num="42" name="P0.19" type="bidirectional"/>
+        <pin num="43" name="GND" type="power_in"/>
+        <pin num="44" name="P0.03" type="bidirectional"/>
+        <pin num="45" name="P0.28" type="bidirectional"/>
+        <pin num="46" name="GND" type="power_in"/>
+        <pin num="47" name="GND" type="power_in"/>
+      </pins>
+    </libpart>
+    <libpart lib="RC15" part="U2">
+      <fields>
+        <field name="Reference">U</field>
+        <field name="Value">SN74LVC1G17DBVR</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="NC" type="passive"/>
+        <pin num="2" name="A" type="input"/>
+        <pin num="3" name="GND" type="power_in"/>
+        <pin num="4" name="Y" type="output"/>
+        <pin num="5" name="VCC" type="power_in"/>
+      </pins>
+    </libpart>
+    <libpart lib="RC15" part="U3">
+      <fields>
+        <field name="Reference">U</field>
+        <field name="Value">ME6211C33M5G-N</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="VIN" type="passive"/>
+        <pin num="2" name="GND" type="passive"/>
+        <pin num="3" name="CE" type="passive"/>
+        <pin num="4" name="NC" type="passive"/>
+        <pin num="5" name="OUT" type="power_out"/>
+      </pins>
+    </libpart>
+  </libparts>
+  <libraries>
+    <library logical="RC15">
+      <uri>${KIPRJMOD}/RC15.kicad_sym</uri>
+    </library>
+  </libraries>
+  <nets>
+    <net code="1" name="/3V3" class="Default">
+      <node ref="C2" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="C3" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="J2" pin="5" pinfunction="3V3_5" pintype="passive"/>
+      <node ref="U1" pin="25" pinfunction="VDD_25" pintype="power_in"/>
+      <node ref="U2" pin="5" pinfunction="VCC_5" pintype="power_in"/>
+      <node ref="U3" pin="5" pinfunction="OUT_5" pintype="power_out"/>
+    </net>
+    <net code="2" name="/GND" class="Default">
+      <node ref="C1" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="C2" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="C3" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="C4" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="C5" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="D1" pin="1" pinfunction="K_1" pintype="passive"/>
+      <node ref="J1" pin="2" pinfunction="BLK-_2" pintype="power_out"/>
+      <node ref="J2" pin="4" pinfunction="GND_4" pintype="passive"/>
+      <node ref="J3" pin="2" pinfunction="GND_2" pintype="passive"/>
+      <node ref="Q1" pin="1" pinfunction="G_1" pintype="passive"/>
+      <node ref="R2" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="R6" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="U1" pin="1" pinfunction="GND_1" pintype="power_in"/>
+      <node ref="U1" pin="15" pinfunction="GND_15" pintype="power_in"/>
+      <node ref="U1" pin="2" pinfunction="GND_2" pintype="power_in"/>
+      <node ref="U1" pin="26" pinfunction="GND_26" pintype="power_in"/>
+      <node ref="U1" pin="3" pinfunction="GND_3" pintype="power_in"/>
+      <node ref="U1" pin="37" pinfunction="GND_37" pintype="power_in"/>
+      <node ref="U1" pin="38" pinfunction="GND_38" pintype="power_in"/>
+      <node ref="U1" pin="39" pinfunction="GND_39" pintype="power_in"/>
+      <node ref="U1" pin="40" pinfunction="GND_40" pintype="power_in"/>
+      <node ref="U1" pin="43" pinfunction="GND_43" pintype="power_in"/>
+      <node ref="U1" pin="46" pinfunction="GND_46" pintype="power_in"/>
+      <node ref="U1" pin="47" pinfunction="GND_47" pintype="power_in"/>
+      <node ref="U2" pin="3" pinfunction="GND_3" pintype="power_in"/>
+      <node ref="U3" pin="2" pinfunction="GND_2" pintype="passive"/>
+    </net>
+    <net code="3" name="/GPS_RX" class="Default">
+      <node ref="J3" pin="4" pinfunction="TO_RX_4" pintype="passive"/>
+      <node ref="R3" pin="2" pinfunction="2_2" pintype="passive"/>
+    </net>
+    <net code="4" name="/GPS_TX" class="Default">
+      <node ref="J3" pin="3" pinfunction="FROM_TX_3" pintype="output"/>
+      <node ref="R6" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="U2" pin="2" pinfunction="A_2" pintype="input"/>
+    </net>
+    <net code="5" name="/LED_A" class="Default">
+      <node ref="D1" pin="2" pinfunction="A_2" pintype="passive"/>
+      <node ref="R5" pin="2" pinfunction="2_2" pintype="passive"/>
+    </net>
+    <net code="6" name="/MCU_RX" class="Default">
+      <node ref="R4" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="U1" pin="13" pinfunction="P0.12_13" pintype="bidirectional"/>
+    </net>
+    <net code="7" name="/MCU_TX" class="Default">
+      <node ref="R3" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="U1" pin="11" pinfunction="P0.15_11" pintype="bidirectional"/>
+    </net>
+    <net code="8" name="/PACK" class="Default">
+      <node ref="J1" pin="1" pinfunction="RED+_1" pintype="power_out"/>
+      <node ref="Q1" pin="3" pinfunction="D_3" pintype="passive"/>
+    </net>
+    <net code="9" name="/RESET_N" class="Default">
+      <node ref="J2" pin="2" pinfunction="RESET_N_2" pintype="passive"/>
+      <node ref="U1" pin="7" pinfunction="P0.21_7" pintype="bidirectional"/>
+    </net>
+    <net code="10" name="/RUN" class="Default">
+      <node ref="R5" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="U1" pin="22" pinfunction="P0.07_22" pintype="bidirectional"/>
+    </net>
+    <net code="11" name="/RX_BUF" class="Default">
+      <node ref="R4" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="U2" pin="4" pinfunction="Y_4" pintype="output"/>
+    </net>
+    <net code="12" name="/SWCLK" class="Default">
+      <node ref="J2" pin="3" pinfunction="SWCLK_3" pintype="passive"/>
+      <node ref="U1" pin="4" pinfunction="SWCLK_4" pintype="input"/>
+    </net>
+    <net code="13" name="/SWDIO" class="Default">
+      <node ref="J2" pin="1" pinfunction="SWDIO_1" pintype="passive"/>
+      <node ref="U1" pin="5" pinfunction="SWDIO_5" pintype="bidirectional"/>
+    </net>
+    <net code="14" name="/VBAT" class="Default">
+      <node ref="C1" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="FB1" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="Q1" pin="2" pinfunction="S_2" pintype="passive"/>
+      <node ref="R1" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="U3" pin="1" pinfunction="VIN_1" pintype="passive"/>
+      <node ref="U3" pin="3" pinfunction="CE_3" pintype="passive"/>
+    </net>
+    <net code="15" name="/VSENSE" class="Default">
+      <node ref="R1" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="R2" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="U1" pin="27" pinfunction="P0.04_27" pintype="bidirectional"/>
+    </net>
+    <net code="16" name="/V_GPS" class="Default">
+      <node ref="C4" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="C5" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="FB1" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="J3" pin="1" pinfunction="GPS+_1" pintype="passive"/>
+    </net>
+    <net code="17" name="unconnected-(U1-P0.00-Pad24)" class="Default">
+      <node ref="U1" pin="24" pinfunction="P0.00_24" pintype="bidirectional+no_connect"/>
+    </net>
+    <net code="18" name="unconnected-(U1-P0.01-Pad23)" class="Default">
+      <node ref="U1" pin="23" pinfunction="P0.01_23" pintype="bidirectional+no_connect"/>
+    </net>
+    <net code="19" name="unconnected-(U1-P0.02-Pad28)" class="Default">
+      <node ref="U1" pin="28" pinfunction="P0.02_28" pintype="bidirectional+no_connect"/>
+    </net>
+    <net code="20" name="unconnected-(U1-P0.03-Pad44)" class="Default">
+      <node ref="U1" pin="44" pinfunction="P0.03_44" pintype="bidirectional+no_connect"/>
+    </net>
+    <net code="21" name="unconnected-(U1-P0.05-Pad21)" class="Default">
+      <node ref="U1" pin="21" pinfunction="P0.05_21" pintype="bidirectional+no_connect"/>
+    </net>
+    <net code="22" name="unconnected-(U1-P0.06-Pad19)" class="Default">
+      <node ref="U1" pin="19" pinfunction="P0.06_19" pintype="bidirectional+no_connect"/>
+    </net>
+    <net code="23" name="unconnected-(U1-P0.08-Pad20)" class="Default">
+      <node ref="U1" pin="20" pinfunction="P0.08_20" pintype="bidirectional+no_connect"/>
+    </net>
+    <net code="24" name="unconnected-(U1-P0.09-Pad16)" class="Default">
+      <node ref="U1" pin="16" pinfunction="P0.09_16" pintype="bidirectional+no_connect"/>
+    </net>
+    <net code="25" name="unconnected-(U1-P0.10-Pad17)" class="Default">
+      <node ref="U1" pin="17" pinfunction="P0.10_17" pintype="bidirectional+no_connect"/>
+    </net>
+    <net code="26" name="unconnected-(U1-P0.11-Pad18)" class="Default">
+      <node ref="U1" pin="18" pinfunction="P0.11_18" pintype="bidirectional+no_connect"/>
+    </net>
+    <net code="27" name="unconnected-(U1-P0.13-Pad12)" class="Default">
+      <node ref="U1" pin="12" pinfunction="P0.13_12" pintype="bidirectional+no_connect"/>
+    </net>
+    <net code="28" name="unconnected-(U1-P0.14-Pad14)" class="Default">
+      <node ref="U1" pin="14" pinfunction="P0.14_14" pintype="bidirectional+no_connect"/>
+    </net>
+    <net code="29" name="unconnected-(U1-P0.16-Pad9)" class="Default">
+      <node ref="U1" pin="9" pinfunction="P0.16_9" pintype="bidirectional+no_connect"/>
+    </net>
+    <net code="30" name="unconnected-(U1-P0.17-Pad10)" class="Default">
+      <node ref="U1" pin="10" pinfunction="P0.17_10" pintype="bidirectional+no_connect"/>
+    </net>
+    <net code="31" name="unconnected-(U1-P0.18-Pad8)" class="Default">
+      <node ref="U1" pin="8" pinfunction="P0.18_8" pintype="bidirectional+no_connect"/>
+    </net>
+    <net code="32" name="unconnected-(U1-P0.19-Pad42)" class="Default">
+      <node ref="U1" pin="42" pinfunction="P0.19_42" pintype="bidirectional+no_connect"/>
+    </net>
+    <net code="33" name="unconnected-(U1-P0.20-Pad6)" class="Default">
+      <node ref="U1" pin="6" pinfunction="P0.20_6" pintype="bidirectional+no_connect"/>
+    </net>
+    <net code="34" name="unconnected-(U1-P0.22-Pad41)" class="Default">
+      <node ref="U1" pin="41" pinfunction="P0.22_41" pintype="bidirectional+no_connect"/>
+    </net>
+    <net code="35" name="unconnected-(U1-P0.23-Pad35)" class="Default">
+      <node ref="U1" pin="35" pinfunction="P0.23_35" pintype="bidirectional+no_connect"/>
+    </net>
+    <net code="36" name="unconnected-(U1-P0.24-Pad36)" class="Default">
+      <node ref="U1" pin="36" pinfunction="P0.24_36" pintype="bidirectional+no_connect"/>
+    </net>
+    <net code="37" name="unconnected-(U1-P0.25-Pad33)" class="Default">
+      <node ref="U1" pin="33" pinfunction="P0.25_33" pintype="bidirectional+no_connect"/>
+    </net>
+    <net code="38" name="unconnected-(U1-P0.26-Pad34)" class="Default">
+      <node ref="U1" pin="34" pinfunction="P0.26_34" pintype="bidirectional+no_connect"/>
+    </net>
+    <net code="39" name="unconnected-(U1-P0.27-Pad32)" class="Default">
+      <node ref="U1" pin="32" pinfunction="P0.27_32" pintype="bidirectional+no_connect"/>
+    </net>
+    <net code="40" name="unconnected-(U1-P0.28-Pad45)" class="Default">
+      <node ref="U1" pin="45" pinfunction="P0.28_45" pintype="bidirectional+no_connect"/>
+    </net>
+    <net code="41" name="unconnected-(U1-P0.29-Pad31)" class="Default">
+      <node ref="U1" pin="31" pinfunction="P0.29_31" pintype="bidirectional+no_connect"/>
+    </net>
+    <net code="42" name="unconnected-(U1-P0.30-Pad29)" class="Default">
+      <node ref="U1" pin="29" pinfunction="P0.30_29" pintype="bidirectional+no_connect"/>
+    </net>
+    <net code="43" name="unconnected-(U1-P0.31-Pad30)" class="Default">
+      <node ref="U1" pin="30" pinfunction="P0.31_30" pintype="bidirectional+no_connect"/>
+    </net>
+    <net code="44" name="unconnected-(U2-NC-Pad1)" class="Default">
+      <node ref="U2" pin="1" pinfunction="NC_1" pintype="passive+no_connect"/>
+    </net>
+    <net code="45" name="unconnected-(U3-NC-Pad4)" class="Default">
+      <node ref="U3" pin="4" pinfunction="NC_4" pintype="passive+no_connect"/>
+    </net>
+  </nets>
+</export>

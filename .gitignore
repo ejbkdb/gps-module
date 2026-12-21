@@ -1,0 +1,22 @@
+# KiCad
+*.kicad_prl
+*-backups/
+fp-info-cache
+*.lck
+_autosave-*
+hardware/**/*.dsn
+hardware/**/*.ses
+hardware/**/freerouting.log
+# Build outputs
+build/
+out/
+firmware/build*/
+software/check
+__pycache__/
+*.pyc
+.venv/
+# Unzipped fab copies (the zips are committed)
+manufacturing/**/gerber/
+manufacturing/**/gerbers/
+hardware/~*.lck
+hardware/*.kicad_dru

@@ -1,0 +1,26 @@
+Refs,Qty,Value,Manufacturer,MPN,LCSC,Footprint,Function
+U1,1,BMD-350-A-R,u-blox,BMD-350-A-R,C5597756,BMD-350,"nRF52832 + BLE module, antenna at top edge"
+"C6,C9,C4,C3",4,100nF,Samsung,CL05B104KO5NNNC,C1525,C_0402_1005Metric,U1 VCC local decoupling
+J1,1,BATT JST-PH,JST,S2B-PH-SM4-TB(LF)(SN),C295747,JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal,Battery: mates directly with Adafruit 1570 JST-PH lead
+"Q1,Q2",2,AO3401A,AOS,AO3401A,C15127,SOT-23,Reverse-polarity protection (high-side P-FET)
+"C1,C2,C5",3,4.7uF,Samsung,CL10A475KO8NNNC,C19666,C_0603_1608Metric,LDO input
+U3,1,ME6211C33M5G-N,Microne,ME6211C33M5G-N,C82942,SOT-23-5,"3.3 V LDO, 500 mA"
+"R1,R2,R9,R10,R6",5,100k,UNI-ROYAL,0402WGF1003TCE,C25741,R_0402_1005Metric,Battery divider top
+Q3,1,2N7002,CJ,2N7002,C8545,SOT-23,Level shift: 3.3 V GPIO drives Q2 gate
+FB1,1,600R@100MHz,Sunlord,GZ1005D601CTF,C92621,L_0402_1005Metric,GPS supply filter
+J3,1,GPS JST-SH4,JST,SM04B-SRSS-TB(LF)(SN),C160404,JST_SH_SM04B-SRSS-TB_1x04-1MP_P1.00mm_Horizontal,Flywoo GM10 Nano V3.1 cable (crimp SH 1.0 to GPS pads)
+U2,1,SN74LVC1G17,TI,SN74LVC1G17QDBVRQ1,C202202,SOT-23-5,"Schmitt buffer, 5 V tolerant GPS TX input"
+"R4,R3",2,470R,UNI-ROYAL,0402WGF4700TCE,C25117,R_0402_1005Metric,UART RX series
+J2,1,SWD JST-SH3,JST,SM03B-SRSS-TB(LF)(SN),C160403,JST_SH_SM03B-SRSS-TB_1x03-1MP_P1.00mm_Horizontal,Raspberry Pi 3-pin debug connector (SWD)
+"R7,R8",2,100R,UNI-ROYAL,0402WGF1000TCE,C25076,R_0402_1005Metric,SWCLK series per RPi debug connector spec
+D1,1,Green,KENTO,KT-0603G,C12624,LED_0603_1608Metric,Status LED
+R5,1,1k,UNI-ROYAL,0402WGF1001TCE,C11702,R_0402_1005Metric,LED current limit (~1 mA)
+SW1,1,BUTTON,XKB,TS-1187A-B-A-B,C318884,SW_Push_1P1T_XKB_TS-1187A,Start/stop and wake
+
+Off-board,Qty,Item,Manufacturer,Part,,,Notes / source
+GPS,1,GPS,Flywoo,GOKU GM10 Nano V3.1,,,"GPS receiver, 3.3-5 V, 115200 baud default, 10 Hz https://flywoo.net/products/goku-gm10-nano-v3.1-gps"
+GPS cable,1,GPS cable,Generic,"JST-SH 1.0 mm 4-pin pre-crimped lead, 100 mm",,,"Plug end to J3; solder the bare end to the GPS pads (VCC, GND, TX, RX)"
+Battery,1,Battery,Adafruit,1570,,,"Protected 1S LiPo 100 mAh, JST-PH lead (plugs into J1) https://www.adafruit.com/product/1570"
+Charger,1,Charger,Adafruit,4410,,,"Micro-Lipo USB-C charger, leave 500 mA jumper open (100 mA) https://www.adafruit.com/product/4410"
+Debug probe,1,Debug probe,Raspberry Pi,Debug Probe (SC0889),,,CMSIS-DAP SWD probe; its JST-SH cable plugs into J2 https://www.raspberrypi.com/products/debug-probe/
+Bench supply,1,Bench supply,Generic,Current-limited 0-5 V supply,,,First power-up at 3.8 V / 100 mA into J1

@@ -1,0 +1,5 @@
+PASS  17 top placements across 12 part numbers, master BOM and design centroids agree.
+PASS  All 97 pad assignments agree with KiCad XML including unused pins.
+PASS  15 x 15 mm outline vertices, 29 plated drill coordinates, both outer copper flash sets,
+      both solder mask opening sets, top paste flash coordinates and two inner plane fills.
+Scope excludes part orientation in the assembler library, mechanical fit, RF, physical tests and factory DFM.

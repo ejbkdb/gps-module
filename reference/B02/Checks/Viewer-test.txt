@@ -1,0 +1,2 @@
+PASS   Node.js with DOM stubs | demo, unit switch, CSV round trip, split notifications, CRC-32 vector and rejection of corrupt transfer.
+No browser rendering, mobile device or live Bluetooth test.
