@@ -2,13 +2,14 @@
 """RC15 hardware build: design.py -> KiCad schematic + PCB -> autoroute -> checks -> fab.
 
 Run inside the rc15-tools container (`make hw`). Stages can be run alone:
-    python3 hardware/gen/build.py [lib|sch|pcb|route|finish|panel|all]
+    python3 hardware/gen/build.py [lib|sch|pcb|route|finish|assembly|panel|all]
 `pcb` places parts and pours planes but leaves routing to `route`, which
 uses Freerouting. Once you start hand-editing the routed board in KiCad,
 stop running `pcb`/`route` (they overwrite it) and run only `finish`.
 """
 import json
 import math
+import re
 import os
 import shutil
 import subprocess
@@ -20,6 +21,7 @@ HERE = Path(__file__).resolve().parent
 HW = HERE.parent
 sys.path.insert(0, str(HERE))
 import design as D  # noqa: E402
+import models  # noqa: E402
 
 NAME = "RC15"
 PRETTY = HW / f"{NAME}.pretty"
@@ -27,6 +29,7 @@ SCH = HW / f"{NAME}.kicad_sch"
 PCB = HW / f"{NAME}.kicad_pcb"
 PRO = HW / f"{NAME}.kicad_pro"
 SYM = HW / f"{NAME}.kicad_sym"
+SHAPES = HW / f"{NAME}.3dshapes"
 OUT = HW.parent / "manufacturing" / D.REV
 STOCK = Path(os.environ.get("KICAD10_FOOTPRINT_DIR", "/usr/share/kicad/footprints"))
 ORG = (100.0, 100.0)  # board top-left corner on the KiCad page
@@ -89,6 +92,7 @@ def build_lib():
          f'  (fp_rect (start {-L - .25} {-W - .25}) (end {L + .25} {W + .25}) (stroke (width 0.05) (type default)) (fill no) (layer "F.CrtYd"))',
          f'  (fp_line (start {-L + 3.125} {-W}) (end {-L + 3.125} {W}) (stroke (width 0.1) (type dash)) (layer "F.Fab"))',
          f'  (fp_text user "ANT" (at {-L + 1.5} 0 90) (layer "F.Fab") (effects (font (size 0.6 0.6) (thickness 0.1))))',
+         '  (fp_text user "${REFERENCE}" (at 1.5 0 0) (layer "F.Fab") (effects (font (size 1 1) (thickness 0.15))))',
          # silk: right-end bracket only (antenna end and pad rows stay clear) + pin-1 dot
          f'  (fp_line (start {L - 1.2} {-W - .15}) (end {L + .15} {-W - .15}) (stroke (width 0.12) (type default)) (layer "F.SilkS"))',
          f'  (fp_line (start {L + .15} {-W - .15}) (end {L + .15} {W + .15}) (stroke (width 0.12) (type default)) (layer "F.SilkS"))',
@@ -96,12 +100,17 @@ def build_lib():
          f'  (fp_circle (center {-L - .35} {W + .35}) (end {-L - .25} {W + .35}) (stroke (width 0.2) (type default)) (fill yes) (layer "F.SilkS"))']
     for n, (x, y) in sorted(bmd350_pads().items()):
         t.append(f'  (pad "{n}" smd rect (at {f(x)} {f(y)}) (size 0.4 0.4) (layers "F.Cu" "F.Paste" "F.Mask"))')
+    t.append('  (model "${KIPRJMOD}/RC15.3dshapes/BMD-350.wrl" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))')
     t.append(')')
     (PRETTY / "BMD-350.kicad_mod").write_text("\n".join(t) + "\n")
+    made = models.write_models(SHAPES)
     for p in D.PARTS.values():
         lib, name = p["fp"]
         if lib != "RC15":
-            shutil.copy(STOCK / f"{lib}.pretty" / f"{name}.kicad_mod", PRETTY / f"{name}.kicad_mod")
+            text = (STOCK / f"{lib}.pretty" / f"{name}.kicad_mod").read_text()
+            if name in made:  # KiCad references a STEP it does not ship: use ours
+                text = re.sub(r'\(model "[^"]*"', f'(model "${{KIPRJMOD}}/{NAME}.3dshapes/{name}.wrl"', text, count=1)
+            (PRETTY / f"{name}.kicad_mod").write_text(text)
     (HW / "fp-lib-table").write_text(
         f'(fp_lib_table (version 7)\n  (lib (name "{NAME}")(type "KiCad")(uri "${{KIPRJMOD}}/{NAME}.pretty")(options "")(descr "RC15 project footprints"))\n)\n')
     (HW / "sym-lib-table").write_text(
@@ -404,7 +413,8 @@ def build_pcb():
     for ref in ("TP1", "TP2", "TP3", "TP4", "TP5", "TP6"):
         x, y, _ = D.PARTS[ref]["at"]
         dy = 0 if x > 15 else (1.4 if ref == "TP5" else -1.4)
-        silk(x - 1.9 if x > 15 else x, y + dy, D.PARTS[ref]["value"].replace("RESET_N", "RST"), 0.6, pcbnew.B_SilkS, True)
+        label = f'{ref} {D.PARTS[ref]["value"].replace("RESET_N", "RST")}'
+        silk(x - 3.2 if x > 15 else x, y + dy, label, 0.6, pcbnew.B_SilkS, True)
     board.Save(str(PCB))
     print(f"pcb: {len(D.PARTS)} footprints placed on {W:g} x {H:g} mm, 4 layers")
 
@@ -469,12 +479,84 @@ def build_finish():
     for side in ("top", "bottom"):
         cli("pcb", "render", "--side", side, "--quality", "high", "-w", "1400", "-h", "1400",
             "--zoom", "1.05", "-o", str(OUT / f"{NAME}-{D.REV}-{side}.png"), PCB.name)
+    cli("pcb", "render", "--perspective", "--rotate", "-40,0,20", "--quality", "high", "-w", "1600", "-h", "1150",
+        "-o", str(OUT / f"{NAME}-{D.REV}-iso.png"), PCB.name)
     cli("pcb", "export", "svg", "--mode-multi", "--fit-page-to-board", "--exclude-drawing-sheet",
         "-l", "F.Cu,In1.Cu,In2.Cu,B.Cu,Edge.Cuts", "-o", str(chk / "layers") + "/", PCB.name)
     write_bom()
     kikit_fab(PCB, OUT / "jlc-single")
+    build_assembly()
     print(f"finish: ERC exit {erc}, DRC exit {drc}. Outputs in {OUT.relative_to(HW.parent)}")
     return erc or drc
+
+
+def build_assembly():
+    """Assembly drawing PDF: p1 top view large (fab outlines, pads, readable refs),
+    p2 parts table, p3 bottom view mirrored. Drawn on scratch copies of the board."""
+    import pcbnew
+    work = HW.parent / "build" / "assembly"
+    work.mkdir(parents=True, exist_ok=True)
+    key = lambda r: (r.rstrip("0123456789"), int("".join(c for c in r if c.isdigit())))
+
+    def scratch():
+        board = pcbnew.LoadBoard(str(PCB))
+        for fp in board.GetFootprints():  # stock fab refs are 0.25 mm on 0402: enlarge
+            cy = fp.GetCourtyard(pcbnew.B_CrtYd if fp.GetLayer() == pcbnew.B_Cu else pcbnew.F_CrtYd).BBox()
+            size = max(0.4, min(1.2, 0.4 * pcbnew.ToMM(min(cy.GetWidth(), cy.GetHeight()))))
+            for it in fp.GraphicalItems():
+                if isinstance(it, pcbnew.PCB_TEXT) and it.GetText() == "${REFERENCE}" and fp.GetReference().startswith("TP"):
+                    it.SetLayer(pcbnew.Dwgs_User)  # not plotted: the silk label already says "TPn NET"
+                elif isinstance(it, pcbnew.PCB_TEXT) and it.GetText() == "${REFERENCE}":
+                    it.SetTextSize(pcbnew.VECTOR2I(pcbnew.FromMM(size), pcbnew.FromMM(size)))
+                    it.SetTextThickness(pcbnew.FromMM(size * 0.16))
+        return board
+
+    def text(board, x, y, s, size, layer, mirror=False, bold=False):
+        t = pcbnew.PCB_TEXT(board)
+        t.SetText(s)
+        t.SetPosition(mm(x, y))
+        t.SetLayer(layer)
+        t.SetTextSize(pcbnew.VECTOR2I(pcbnew.FromMM(size), pcbnew.FromMM(size)))
+        t.SetTextThickness(pcbnew.FromMM(size * (0.2 if bold else 0.12)))
+        t.SetHorizJustify(pcbnew.GR_TEXT_H_ALIGN_LEFT)  # mirrored + left = reads left-to-right in the mirrored plot
+        t.SetMirrored(mirror)
+        board.Add(t)
+
+    # page 1 + 3: board views with titles
+    b1 = scratch()
+    text(b1, 0, -2.4, f"RC15 {D.REV} - TOP (component side)", 0.9, pcbnew.Cmts_User, bold=True)
+    text(b1, 0, -1.1, "Antenna keep-out top-left. Pin-1 / cathode marks on outlines.", 0.45, pcbnew.Cmts_User)
+    text(b1, D.BOARD_W, -2.4, f"RC15 {D.REV} - BOTTOM (seen from below)", 0.9, pcbnew.B_Fab, mirror=True, bold=True)
+    text(b1, D.BOARD_W, -1.1, "Bare test pads only - nothing assembled on this side.", 0.45, pcbnew.B_Fab, mirror=True)
+    v1 = work / f"{NAME}-views.kicad_pcb"
+    b1.Save(str(v1))
+    # page 2: parts table beside a small board view
+    b2 = scratch()
+    top = sorted((r for r in D.PARTS if not r.startswith("TP")), key=key)
+    x0 = D.BOARD_W + 3
+    text(b2, 0, -2.4, f"RC15 {D.REV} - parts ({len(top)} placed, top side)", 0.9, pcbnew.Cmts_User, bold=True)
+    for dx, head in [(0, "Ref"), (3.2, "Value"), (11.5, "MPN"), (27.5, "LCSC"), (33.2, "Function")]:
+        text(b2, x0 + dx, 0.4, head, 0.65, pcbnew.Cmts_User, bold=True)
+    for i, r in enumerate(top):
+        p = D.PARTS[r]
+        for dx, s in [(0, r), (3.2, p["value"]), (11.5, p["mpn"]), (27.5, p["lcsc"]), (33.2, p.get("role", "")[:48])]:
+            text(b2, x0 + dx, 1.6 + i * 0.95, s, 0.55, pcbnew.Cmts_User)
+    v2 = work / f"{NAME}-table.kicad_pcb"
+    b2.Save(str(v2))
+    common = ["--mode-single", "--sketch-pads-on-fab-layers", "--exclude-value", "--black-and-white",
+              "--scale", "0"]
+    pages = []
+    for name, src, layers, extra in [("1-top", v1, "F.Fab,Edge.Cuts,Cmts.User", []),
+                                     ("2-table", v2, "F.Fab,Edge.Cuts,Cmts.User", []),
+                                     ("3-bottom", v1, "B.Fab,B.SilkS,Edge.Cuts", ["--mirror"])]:
+        pdf = work / f"{name}.pdf"
+        cli("pcb", "export", "pdf", *common, *extra, "-l", layers, "-o", str(pdf), str(src))
+        pages.append(str(pdf))
+    out = OUT / f"{NAME}-{D.REV}-assembly.pdf"
+    subprocess.run(["pdfunite", *pages, str(out)], check=True)
+    subprocess.run(["pdftoppm", "-png", "-r", "110", "-f", "1", "-l", "1", "-singlefile",
+                    str(out), str(OUT / f"{NAME}-{D.REV}-assembly")], check=True)
+    print(f"assembly: {out.relative_to(HW.parent)}")
 
 
 def write_bom():
@@ -572,7 +654,7 @@ def build_panel():
     print(f"panel: {panel.relative_to(HW.parent)}")
 
 
-STAGES = {"panel": build_panel, "lib": build_lib, "sch": build_sch, "pro": build_pro, "pcb": build_pcb,
+STAGES = {"panel": build_panel, "assembly": build_assembly, "lib": build_lib, "sch": build_sch, "pro": build_pro, "pcb": build_pcb,
           "route": build_route, "finish": build_finish}
 
 if __name__ == "__main__":

@@ -4,7 +4,7 @@ A 22 × 28 mm logger built on a u-blox BMD-350 (nRF52832 + BLE) with a Flywoo GO
 
 **Revision B03.** The hardware is fully routed and passes ERC/DRC. The firmware builds. Nothing has been fabricated or powered yet; see "Status" below.
 
-![top](manufacturing/B03/RC15-B03-top.png)
+![B03](manufacturing/B03/RC15-B03-iso.png)
 
 ## Everything runs in one container
 
@@ -42,8 +42,8 @@ make test
 | --- | --- |
 | `hardware/gen/design.py` | **Edit this:** parts, LCSC numbers, pin→net map, placement, board size |
 | `hardware/gen/build.py` | The pipeline that produces everything under `hardware/`, `checks/` and `manufacturing/` |
-| `hardware/RC15.kicad_*` | Generated KiCad 10 project with a self-contained footprint library (`RC15.pretty`) |
-| `manufacturing/B03/` | Schematic PDF, renders, Gerbers, `jlc-single/` and `jlc-panel/` (gerbers.zip + bom.csv + pos.csv) |
+| `hardware/RC15.kicad_*` | Generated KiCad 10 project with a self-contained footprint library (`RC15.pretty`) and 3D bodies (`RC15.3dshapes`, from `gen/models.py`) for the parts KiCad ships no model for |
+| `manufacturing/B03/` | Schematic PDF, **assembly drawing PDF** (top view with refs, parts table, bottom view), 3D renders (top/bottom/iso/panel), Gerbers, `jlc-single/` and `jlc-panel/` (gerbers.zip + bom.csv + pos.csv) |
 | `checks/B03/` | ERC/DRC reports and per-layer SVGs |
 | `firmware/boards/rc15/` | Zephyr board definition (`rc15/nrf52832`) |
 | `firmware/app/` | Logger: GPS (UBX NAV-PVT / NMEA RMC), flash run log, BLE NUS download, battery cut-off |
