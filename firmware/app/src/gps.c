@@ -1,8 +1,12 @@
-/* GPS: power switch (Q2/Q3), UART receive, UBX/NMEA framing and M10 setup.
+/* GPS: power switch (Q2), UART receive, UBX/NMEA framing and SAM-M10Q setup.
  *
- * The Flywoo GM10 (u-blox M10050) defaults to 115200 baud, 10 Hz. Its default
- * protocol is not documented, so at power-up we ask for UBX-NAV-PVT at 10 Hz
- * with NMEA off (RAM layer only), and still accept RMC sentences as fallback. */
+ * The SAM-M10Q powers up at 9600 baud, NMEA, 4 Hz-capable default
+ * constellations. At every power-up we (RAM layer only, nothing permanent):
+ *   1. switch its UART1 to 115200 and follow with the nRF UART,
+ *   2. reduce to GPS + Galileo (u-blox: required for 10 Hz on M10),
+ *   3. set 100 ms measurement rate, enable UBX-NAV-PVT, disable NMEA.
+ * RMC sentences are still parsed as a fallback.
+ * Key IDs: u-blox M10 SPG 5.10 interface description (UBX-21035062). */
 #include <zephyr/kernel.h>
 #include <zephyr/device.h>
 #include <zephyr/drivers/gpio.h>
@@ -68,17 +72,41 @@ static void ubx_send(uint8_t cls, uint8_t id, const uint8_t *payload, uint16_t l
 	uart_poll_out(uart, b);
 }
 
-/* UBX-CFG-VALSET, RAM layer. Key IDs from the u-blox M10 SPG 5.20 interface description. */
+static void set_baud(uint32_t baud)
+{
+	struct uart_config c;
+
+	if (!uart_config_get(uart, &c) && c.baudrate != baud) {
+		c.baudrate = baud;
+		uart_configure(uart, &c);
+	}
+}
+
+/* UBX-CFG-VALSET, RAM layer only. */
 static void gps_configure(void)
 {
-	static const uint8_t cfg[] = {
+	static const uint8_t baud[] = {
 		0x00, 0x01, 0x00, 0x00,                         /* version 0, layer RAM */
+		0x01, 0x00, 0x52, 0x40, 0x00, 0xc2, 0x01, 0x00, /* CFG-UART1-BAUDRATE = 115200 */
+	};
+	static const uint8_t cfg[] = {
+		0x00, 0x01, 0x00, 0x00,
+		0x1f, 0x00, 0x31, 0x10, 1,                      /* CFG-SIGNAL-GPS_ENA = 1 */
+		0x21, 0x00, 0x31, 0x10, 1,                      /* CFG-SIGNAL-GAL_ENA = 1 */
+		0x22, 0x00, 0x31, 0x10, 0,                      /* CFG-SIGNAL-BDS_ENA = 0 */
+		0x24, 0x00, 0x31, 0x10, 0,                      /* CFG-SIGNAL-QZSS_ENA = 0 */
+		0x25, 0x00, 0x31, 0x10, 0,                      /* CFG-SIGNAL-GLO_ENA = 0 */
 		0x01, 0x00, 0x21, 0x30, 100, 0,                 /* CFG-RATE-MEAS = 100 ms */
 		0x07, 0x00, 0x91, 0x20, 1,                      /* CFG-MSGOUT-UBX_NAV_PVT_UART1 = 1 */
 		0x02, 0x00, 0x74, 0x10, 0,                      /* CFG-UART1OUTPROT-NMEA = 0 */
 	};
+	set_baud(9600);                 /* module default after power-up */
+	ubx_send(0x06, 0x8a, baud, sizeof(baud));
+	k_msleep(20);                   /* let the last bytes leave, module switches */
+	set_baud(115200);
+	k_msleep(20);
 	ubx_send(0x06, 0x8a, cfg, sizeof(cfg));
-	LOG_INF("sent CFG-VALSET (10 Hz NAV-PVT, NMEA off)");
+	LOG_INF("sent CFG-VALSET: 115200, GPS+GAL, 10 Hz NAV-PVT, NMEA off");
 }
 
 void gps_power(bool on)

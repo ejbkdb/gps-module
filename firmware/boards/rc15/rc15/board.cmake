@@ -1,7 +1,9 @@
-# Default runner is pyOCD (Raspberry Pi Debug Probe / any CMSIS-DAP probe).
-board_runner_args(pyocd "--target=nrf52832" "--frequency=4000000")
-board_runner_args(jlink "--device=nRF52832_xxAA" "--speed=4000")
-board_runner_args(openocd "--cmd-pre-init=source [find interface/cmsis-dap.cfg]" "--cmd-pre-init=transport select swd")
+# Everyday programming: UF2 drag-and-drop (Adafruit nRF52 bootloader).
+# One-time bootloader load / recovery: pyOCD over SWD test pads TP1-TP3.
+board_runner_args(pyocd "--target=nrf52840" "--frequency=4000000")
+board_runner_args(jlink "--device=nRF52840_xxAA" "--speed=4000")
+if(CONFIG_BUILD_OUTPUT_UF2)
+  include(${ZEPHYR_BASE}/boards/common/uf2.board.cmake)
+endif()
 include(${ZEPHYR_BASE}/boards/common/pyocd.board.cmake)
-include(${ZEPHYR_BASE}/boards/common/openocd-nrf5.board.cmake)
 include(${ZEPHYR_BASE}/boards/common/jlink.board.cmake)

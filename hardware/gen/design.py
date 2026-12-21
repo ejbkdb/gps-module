@@ -1,187 +1,204 @@
-"""RC15 B03 design data: parts, pin-to-net map and placement.
+"""RC15 B04 design data: parts, pin-to-net map and placement.
 
-Edit this file, then run `make hw` to regenerate schematic, PCB, routing,
-checks and fabrication outputs. Board coordinates are millimetres from the
-top-left board corner, y pointing down (KiCad convention), top view.
+B04 = one board: nRF52840 module (Ebyte E73-2G4M08S1C) + u-blox SAM-M10Q GPS
+(patch antenna on top) + USB-C (programming and 100 mA charging) + JST-PH
+battery. Connectors and the power section sit on the bottom side.
+
+Edit this file, then run `make hw`. Coordinates are millimetres from the
+top-left board corner, y down, seen from the TOP (bottom-side parts too).
 """
 
-REV = "B03"
-BOARD_W, BOARD_H = 22.0, 28.0
+REV = "B04"
+BOARD_W, BOARD_H = 41.4, 20.0
 
-# Footprints: (library, name). "RC15" is the project-local library in
-# hardware/RC15.pretty; stock KiCad footprints are copied into it at build
-# time so the project never depends on the installed library version.
-FP_BMD350 = ("RC15", "BMD-350")
+# Footprints: (library, name). "RC15" = generated in build.py. Stock KiCad
+# footprints are copied into hardware/RC15.pretty at build time.
+FP_E73 = ("RC15", "E73-2G4M08S1C")
+FP_SAM = ("RC15", "ublox_SAM-M10Q")          # = KiCad SAM-M8Q land pattern, verified vs IM Fig. 23
 FP_R0402 = ("Resistor_SMD", "R_0402_1005Metric")
 FP_C0402 = ("Capacitor_SMD", "C_0402_1005Metric")
 FP_C0603 = ("Capacitor_SMD", "C_0603_1608Metric")
-FP_L0402 = ("Inductor_SMD", "L_0402_1005Metric")
 FP_LED0603 = ("LED_SMD", "LED_0603_1608Metric")
 FP_SOT23 = ("Package_TO_SOT_SMD", "SOT-23")
 FP_SOT235 = ("Package_TO_SOT_SMD", "SOT-23-5")
+FP_SOT236 = ("Package_TO_SOT_SMD", "SOT-23-6")
+FP_SOD123 = ("Diode_SMD", "D_SOD-123")
 FP_PH2 = ("Connector_JST", "JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal")
-FP_SH3 = ("Connector_JST", "JST_SH_SM03B-SRSS-TB_1x03-1MP_P1.00mm_Horizontal")
-FP_SH4 = ("Connector_JST", "JST_SH_SM04B-SRSS-TB_1x04-1MP_P1.00mm_Horizontal")
+FP_USBC = ("Connector_USB", "USB_C_Receptacle_HRO_TYPE-C-31-M-12")
 FP_SW = ("Button_Switch_SMD", "SW_Push_1P1T_XKB_TS-1187A")
 FP_TP = ("TestPoint", "TestPoint_Pad_D1.0mm")
 
-# Net classes: name -> (track width, clearance) in mm. Nets not listed use Default.
 NETCLASSES = {
     "Default": (0.15, 0.10),
     "Power": (0.30, 0.12),
 }
-POWER_NETS = {"PACK", "VBAT", "V_GPS_SW", "V_GPS", "3V3", "GND"}
+POWER_NETS = {"VBUS", "VSYS", "BAT", "PACK", "3V3", "V_GPS", "GND"}
 
-# BMD-350 pads in board orientation (antenna at the top edge, pad 1 top-left).
-_U1 = {
-    4: ("SWCLK", "SWCLK"), 5: ("SWDIO", "SWDIO"), 7: ("P0.21/RESET", "RESET_N"),
-    13: ("P0.12", "BUTTON"), 18: ("P0.11", "MCU_RX"), 20: ("P0.08", "MCU_TX"),
-    22: ("P0.07", "LED"), 24: ("P0.00", "GPS_ON"), 25: ("VCC", "3V3"),
-    27: ("P0.04/AIN2", "VSENSE"),
+# --- E73-2G4M08S1C (nRF52840) pad -> (name, net) --------------------------
+_E73_NAMES = {
+    1: "P1.11", 2: "P1.10", 3: "P0.03", 4: "P0.28", 5: "GND", 6: "P1.13", 7: "P0.02", 8: "P0.29",
+    9: "P0.31", 10: "P0.30", 11: "P0.00", 12: "P0.26", 13: "P0.01", 14: "P0.06", 15: "P0.05",
+    16: "P0.08", 17: "P1.09", 18: "P0.04", 19: "VDD", 20: "P0.12", 21: "GND", 22: "P0.07",
+    23: "VDDH", 24: "GND", 25: "DCCH", 26: "P0.18/RST", 27: "VBUS", 28: "P0.15", 29: "D-",
+    30: "P0.17", 31: "D+", 32: "P0.20", 33: "P0.13", 34: "P0.22", 35: "P0.24", 36: "P1.00",
+    37: "SWDIO", 38: "P1.02", 39: "SWDCLK", 40: "P1.04", 41: "P0.09", 42: "P1.06", 43: "P0.10",
 }
-_U1_NAMES = ("GND GND GND SWCLK SWDIO P0.20 P0.21 P0.18 P0.16 P0.17 P0.15 P0.13 "
-             "P0.12 P0.14 GND P0.09 P0.10 P0.11 P0.06 P0.08 P0.05 P0.07 P0.01 "
-             "P0.00 VCC GND P0.04 P0.02 P0.30 P0.31 P0.29 P0.27 P0.25 P0.26 P0.23 "
-             "P0.24 GND GND GND GND P0.22 P0.19 GND P0.03 P0.28 GND GND").split()
-U1_PINS = {}
-for _n, _name in enumerate(_U1_NAMES, 1):
-    if _n in _U1:
-        U1_PINS[str(_n)] = _U1[_n]
-    else:
-        U1_PINS[str(_n)] = (_name, "GND" if _name == "GND" else None)
+_E73_NETS = {
+    2: "LED",            # P1.10 = Adafruit Feather bootloader LED2 (active high)
+    5: "GND", 21: "GND", 24: "GND",
+    15: "VSENSE",        # P0.05 / AIN3
+    32: "GPS_EN_N",      # P0.20, low = GPS on (escapes straight toward Q2)
+    19: "3V3", 23: "3V3",  # normal-voltage mode: VDDH tied to VDD, DCCH open
+    26: "RESET_N", 27: "VBUS", 29: "USB_DN", 31: "USB_DP",
+    33: "MCU_RX",        # P0.13 <- GPS TXD
+    35: "MCU_TX",        # P0.24 -> R3 -> GPS RXD
+    37: "SWDIO", 39: "SWDCLK",
+    38: "BUTTON",        # P1.02 = Feather bootloader DFU button (hold at reset -> UF2 drive)
+}
+E73_PINS = {str(n): (nm, _E73_NETS.get(n)) for n, nm in _E73_NAMES.items()}
 
-# ref: dict(value, mpn, mfr, lcsc, fp, pins{pad: (pin name, net)}, at(x, y, rot), side,
-#           role, pintypes{pad: KiCad electrical type})
-# rot is KiCad footprint orientation in degrees (counter-clockwise on screen).
+# --- SAM-M10Q --------------------------------------------------------------
+_SAM = {1: ("GND", "GND"), 2: ("V_IO", "V_GPS"), 3: ("V_BCKP", "3V3"), 4: ("GND", "GND"),
+        5: ("GND", "GND"), 6: ("GND", "GND"), 7: ("TIMEPULSE", None), 8: ("SAFEBOOT_N", None),
+        9: ("SDA", None), 10: ("GND", "GND"), 11: ("GND", "GND"), 12: ("SCL", None),
+        13: ("TXD", "MCU_RX"), 14: ("RXD", "GPS_RXD"), 15: ("GND", "GND"), 16: ("GND", "GND"),
+        17: ("VCC", "V_GPS"), 18: ("RESET_N", None), 19: ("EXTINT", None), 20: ("GND", "GND")}
+SAM_PINS = {str(n): v for n, v in _SAM.items()}
+
+# --- USB-C (HRO TYPE-C-31-M-12), USB 2.0 device, sink only ------------------
+USBC_PINS = {
+    "A1": ("GND", "GND"), "A12": ("GND", "GND"), "B1": ("GND", "GND"), "B12": ("GND", "GND"),
+    "A4": ("VBUS", "VBUS"), "A9": ("VBUS", "VBUS"), "B4": ("VBUS", "VBUS"), "B9": ("VBUS", "VBUS"),
+    "A5": ("CC1", "CC1"), "B5": ("CC2", "CC2"),
+    "A6": ("D+", "USB_DP"), "B6": ("D+", "USB_DP"), "A7": ("D-", "USB_DN"), "B7": ("D-", "USB_DN"),
+    "A8": ("SBU1", None), "B8": ("SBU2", None), "SH": ("SHIELD", "GND"),
+}
+
+
+def R(v, mpn, lcsc):
+    return dict(value=v, mpn=mpn, mfr="UNI-ROYAL", lcsc=lcsc, fp=FP_R0402)
+
+
+R100K = ("100k", "0402WGF1003TCE", "C25741")
+R10K = ("10k", "0402WGF1002TCE", "C25744")
+R5K1 = ("5.1k", "0402WGF5101TCE", "C25905")
+R1K = ("1k", "0402WGF1001TCE", "C11702")
+R470 = ("470R", "0402WGF4700TCE", "C25117")
+C47U = dict(value="4.7uF", mpn="CL10A475KO8NNNC", mfr="Samsung", lcsc="C19666", fp=FP_C0603)
+C100N = dict(value="100nF", mpn="CL05B104KO5NNNC", mfr="Samsung", lcsc="C1525", fp=FP_C0402)
+C10N = dict(value="10nF", mpn="CL05B103KB5NNNC", mfr="Samsung", lcsc="C15195", fp=FP_C0402)
+
+
+def two(a, b):
+    return {"1": ("1", a), "2": ("2", b)}
+
+
+# ref: dict(value, mpn, mfr, lcsc, fp, pins, at=(x, y, rot), side "F"/"B", role, pintypes)
 PARTS = {
-    # --- MCU / radio -----------------------------------------------------
-    "U1": dict(value="BMD-350-A-R", mpn="BMD-350-A-R", mfr="u-blox", lcsc="C5597756",
-               fp=FP_BMD350, at=(3.85, 4.60, 270), pins=U1_PINS,
-               role="nRF52832 + BLE module, antenna at top edge"),
-    "C6": dict(value="100nF", mpn="CL05B104KO5NNNC", mfr="Samsung", lcsc="C1525", fp=FP_C0402,
-               at=(10.70, 10.10, 0), pins={"1": ("1", "3V3"), "2": ("2", "GND")},
-               role="U1 VCC local decoupling"),
-    # --- Battery input and 3.3 V ------------------------------------------
-    "J1": dict(value="BATT JST-PH", mpn="S2B-PH-SM4-TB(LF)(SN)", mfr="JST", lcsc="C295747",
-               fp=FP_PH2, at=(12.50, 23.10, 0),
-               pins={"1": ("+", "PACK"), "2": ("-", "GND"), "MP": ("MP", "GND")},
-               role="Battery: mates directly with Adafruit 1570 JST-PH lead"),
-    "Q1": dict(value="AO3401A", mpn="AO3401A", mfr="AOS", lcsc="C15127", fp=FP_SOT23,
-               at=(10.20, 16.00, 0), pins={"1": ("G", "GND"), "2": ("S", "VBAT"), "3": ("D", "PACK")},
-               role="Reverse-polarity protection (high-side P-FET)"),
-    "C1": dict(value="4.7uF", mpn="CL10A475KO8NNNC", mfr="Samsung", lcsc="C19666", fp=FP_C0603,
-               at=(13.60, 16.00, 90), pins={"1": ("1", "VBAT"), "2": ("2", "GND")},
-               role="LDO input"),
-    "U3": dict(value="ME6211C33M5G-N", mpn="ME6211C33M5G-N", mfr="Microne", lcsc="C82942",
-               fp=FP_SOT235, at=(10.20, 12.40, 0),
-               pins={"1": ("VIN", "VBAT"), "2": ("GND", "GND"), "3": ("EN", "VBAT"),
-                     "4": ("NC", None), "5": ("VOUT", "3V3")},
-               pintypes={"5": "power_out"}, role="3.3 V LDO, 500 mA"),
-    "C2": dict(value="4.7uF", mpn="CL10A475KO8NNNC", mfr="Samsung", lcsc="C19666", fp=FP_C0603,
-               at=(13.60, 12.40, 90), pins={"1": ("1", "3V3"), "2": ("2", "GND")},
-               role="LDO output"),
-    # --- Battery sense -----------------------------------------------------
-    "R1": dict(value="100k", mpn="0402WGF1003TCE", mfr="UNI-ROYAL", lcsc="C25741", fp=FP_R0402,
-               at=(8.60, 9.00, 0), pins={"1": ("1", "VBAT"), "2": ("2", "VSENSE")},
-               role="Battery divider top"),
-    "R2": dict(value="100k", mpn="0402WGF1003TCE", mfr="UNI-ROYAL", lcsc="C25741", fp=FP_R0402,
-               at=(8.60, 10.10, 0), pins={"1": ("1", "VSENSE"), "2": ("2", "GND")},
-               role="Battery divider bottom"),
-    "C9": dict(value="100nF", mpn="CL05B104KO5NNNC", mfr="Samsung", lcsc="C1525", fp=FP_C0402,
-               at=(10.70, 9.00, 0), pins={"1": ("1", "VSENSE"), "2": ("2", "GND")},
-               role="SAADC sample cap for the 50 k source"),
-    # --- GPS power switch ----------------------------------------------------
-    "Q2": dict(value="AO3401A", mpn="AO3401A", mfr="AOS", lcsc="C15127", fp=FP_SOT23,
-               at=(15.40, 2.00, 0), pins={"1": ("G", "GPS_EN_N"), "2": ("S", "VBAT"), "3": ("D", "V_GPS_SW")},
-               role="GPS high-side power switch"),
-    "R9": dict(value="100k", mpn="0402WGF1003TCE", mfr="UNI-ROYAL", lcsc="C25741", fp=FP_R0402,
-               at=(15.40, 4.60, 0), pins={"1": ("1", "VBAT"), "2": ("2", "GPS_EN_N")},
-               role="Q2 gate pull-up: GPS off by default"),
-    "Q3": dict(value="2N7002", mpn="2N7002", mfr="CJ", lcsc="C8545", fp=FP_SOT23,
-               at=(19.60, 2.00, 0), pins={"1": ("G", "GPS_ON"), "2": ("S", "GND"), "3": ("D", "GPS_EN_N")},
-               role="Level shift: 3.3 V GPIO drives Q2 gate"),
-    "R10": dict(value="100k", mpn="0402WGF1003TCE", mfr="UNI-ROYAL", lcsc="C25741", fp=FP_R0402,
-                at=(19.60, 4.60, 0), pins={"1": ("1", "GPS_ON"), "2": ("2", "GND")},
-                role="Keeps GPS off while the MCU is in reset"),
-    "FB1": dict(value="600R@100MHz", mpn="GZ1005D601CTF", mfr="Sunlord", lcsc="C92621", fp=FP_L0402,
-                at=(17.50, 4.60, 0), pins={"1": ("1", "V_GPS_SW"), "2": ("2", "V_GPS")},
-                role="GPS supply filter"),
-    "C4": dict(value="100nF", mpn="CL05B104KO5NNNC", mfr="Samsung", lcsc="C1525", fp=FP_C0402,
-               at=(15.00, 6.60, 0), pins={"1": ("1", "V_GPS"), "2": ("2", "GND")},
-               role="GPS supply bypass"),
-    "C5": dict(value="4.7uF", mpn="CL10A475KO8NNNC", mfr="Samsung", lcsc="C19666", fp=FP_C0603,
-               at=(17.80, 6.60, 0), pins={"1": ("1", "V_GPS"), "2": ("2", "GND")},
-               role="GPS supply bulk"),
-    # --- GPS connector and serial ----------------------------------------------
-    "J3": dict(value="GPS JST-SH4", mpn="SM04B-SRSS-TB(LF)(SN)", mfr="JST", lcsc="C160404",
-               fp=FP_SH4, at=(18.90, 12.50, 90),
-               pins={"1": ("VCC", "V_GPS"), "2": ("GND", "GND"), "3": ("GPS_TX", "GPS_TX"),
-                     "4": ("GPS_RX", "GPS_RX"), "MP": ("MP", "GND")},
-               role="Flywoo GM10 Nano V3.1 cable (crimp SH 1.0 to GPS pads)"),
-    "U2": dict(value="SN74LVC1G17", mpn="SN74LVC1G17QDBVRQ1", mfr="TI", lcsc="C202202", fp=FP_SOT235,
-               at=(9.60, 2.00, 0),
-               pins={"1": ("NC", None), "2": ("A", "GPS_TX"), "3": ("GND", "GND"),
-                     "4": ("Y", "RX_BUF"), "5": ("VCC", "3V3")},
-               pintypes={"2": "input", "3": "power_in", "4": "output", "5": "power_in"},
-               role="Schmitt buffer, 5 V tolerant GPS TX input"),
-    "C3": dict(value="100nF", mpn="CL05B104KO5NNNC", mfr="Samsung", lcsc="C1525", fp=FP_C0402,
-               at=(8.70, 4.60, 0), pins={"1": ("1", "3V3"), "2": ("2", "GND")},
-               role="U2 decoupling"),
-    "R6": dict(value="100k", mpn="0402WGF1003TCE", mfr="UNI-ROYAL", lcsc="C25741", fp=FP_R0402,
-               at=(12.60, 2.00, 90), pins={"1": ("1", "GPS_TX"), "2": ("2", "GND")},
-               role="Defines GPS TX when unplugged/off (no back-powering)"),
-    "R4": dict(value="470R", mpn="0402WGF4700TCE", mfr="UNI-ROYAL", lcsc="C25117", fp=FP_R0402,
-               at=(8.70, 6.60, 0), pins={"1": ("1", "RX_BUF"), "2": ("2", "MCU_RX")},
-               role="UART RX series"),
-    "R3": dict(value="470R", mpn="0402WGF4700TCE", mfr="UNI-ROYAL", lcsc="C25117", fp=FP_R0402,
-               at=(10.80, 6.60, 0), pins={"1": ("1", "MCU_TX"), "2": ("2", "GPS_RX")},
-               role="UART TX series, limits current into an unpowered GPS"),
-    # --- Programming -------------------------------------------------------------
-    "J2": dict(value="SWD JST-SH3", mpn="SM03B-SRSS-TB(LF)(SN)", mfr="JST", lcsc="C160403",
-               fp=FP_SH3, at=(3.10, 14.60, 270),
-               pins={"1": ("SC", "SWCLK_J"), "2": ("GND", "GND"), "3": ("SD", "SWDIO_J"), "MP": ("MP", "GND")},
-               role="Raspberry Pi 3-pin debug connector (SWD)"),
-    "R7": dict(value="100R", mpn="0402WGF1000TCE", mfr="UNI-ROYAL", lcsc="C25076", fp=FP_R0402,
-               at=(7.40, 12.00, 90), pins={"1": ("1", "SWCLK"), "2": ("2", "SWCLK_J")},
-               role="SWCLK series per RPi debug connector spec"),
-    "R8": dict(value="100R", mpn="0402WGF1000TCE", mfr="UNI-ROYAL", lcsc="C25076", fp=FP_R0402,
-               at=(7.40, 14.00, 90), pins={"1": ("1", "SWDIO"), "2": ("2", "SWDIO_J")},
-               role="SWDIO series per RPi debug connector spec"),
-    # --- User I/O ----------------------------------------------------------------
-    "D1": dict(value="Green", mpn="KT-0603G", mfr="KENTO", lcsc="C12624", fp=FP_LED0603,
-               at=(2.00, 10.20, 0), pins={"1": ("K", "GND"), "2": ("A", "LED_A")},
-               role="Status LED"),
-    "R5": dict(value="1k", mpn="0402WGF1001TCE", mfr="UNI-ROYAL", lcsc="C11702", fp=FP_R0402,
-               at=(4.60, 10.20, 0), pins={"1": ("1", "LED"), "2": ("2", "LED_A")},
-               role="LED current limit (~1 mA)"),
+    # ===================== TOP =====================
+    "U1": dict(value="E73-2G4M08S1C", mpn="E73-2G4M08S1C", mfr="Ebyte", lcsc="C356849", fp=FP_E73,
+               at=(34.1, 10, 0), pins=E73_PINS,
+               pintypes={"19": "power_in", "23": "power_in", "5": "power_in", "21": "power_in", "24": "power_in"},
+               role="nRF52840 + BLE, USB; ceramic antenna at bottom edge"),
+    "U2": dict(value="SAM-M10Q", mpn="SAM-M10Q-00B", mfr="u-blox", lcsc="C5443880", fp=FP_SAM,
+               at=(8.5, 10, 0), pins=SAM_PINS,
+               pintypes={"17": "power_in", "2": "power_in", "3": "power_in", "13": "output", "14": "input"},
+               role="GNSS M10 with patch antenna (faces sky)"),
     "SW1": dict(value="BUTTON", mpn="TS-1187A-B-A-B", mfr="XKB", lcsc="C318884", fp=FP_SW,
-                at=(3.30, 23.40, 90), pins={"1": ("1", "BUTTON"), "2": ("2", "GND")},
-                role="Start/stop and wake"),
-    # --- Test pads (bottom, not assembled) -----------------------------------------
-    "TP1": dict(value="VBAT", fp=FP_TP, at=(20.40, 18.60, 0), side="B", pins={"1": ("1", "VBAT")}),
-    "TP2": dict(value="3V3", fp=FP_TP, at=(20.40, 21.00, 0), side="B", pins={"1": ("1", "3V3")}),
-    "TP3": dict(value="GND", fp=FP_TP, at=(20.40, 23.40, 0), side="B", pins={"1": ("1", "GND")}),
-    "TP4": dict(value="RESET_N", fp=FP_TP, at=(20.40, 25.80, 0), side="B", pins={"1": ("1", "RESET_N")}),
-    "TP5": dict(value="V_GPS", fp=FP_TP, at=(12.00, 8.40, 0), side="B", pins={"1": ("1", "V_GPS")}),
-    "TP6": dict(value="GPS_TX", fp=FP_TP, at=(15.00, 8.40, 0), side="B", pins={"1": ("1", "GPS_TX")}),
+                at=(21.5, 3.3, 0), pins=two("BUTTON", "GND"),
+                role="Start/stop; hold while plugging USB = UF2 bootloader"),
+    "D1": dict(value="Green", mpn="KT-0603G", mfr="KENTO", lcsc="C12624", fp=FP_LED0603,
+               at=(18.105, 7.6, 0), pins={"1": ("K", "GND"), "2": ("A", "LED_A")}, role="Status LED"),
+    "R5": dict(**R(*R1K), at=(20.61, 7.6, 0), pins=two("LED", "LED_A"), role="Status LED resistor"),
+    "D2": dict(value="Red", mpn="KT-0603R", mfr="KENTO", lcsc="C2286", fp=FP_LED0603,
+               at=(25.07, 7.6, 0), pins={"1": ("K", "CHG_N"), "2": ("A", "CHG_A")}, role="Charging LED"),
+    "R4": dict(**R(*R1K), at=(22.565, 7.6, 0), pins=two("VBUS", "CHG_A"), role="Charge LED resistor"),
+    "Q2": dict(value="AO3401A", mpn="AO3401A", mfr="AOS", lcsc="C15127", fp=FP_SOT23,
+               at=(18.6, 10.2, 0), pins={"1": ("G", "GPS_GATE"), "2": ("S", "3V3"), "3": ("D", "V_GPS")},
+               pintypes={"3": "power_out"}, role="GPS power switch (VCC + V_IO together)"),
+    "R6": dict(**R(*R100K), at=(21.6, 10.2, 90), pins=two("3V3", "GPS_GATE"), role="GPS off by default"),
+    "R7": dict(**R(*R10K), at=(23, 10.2, 90), pins=two("GPS_EN_N", "GPS_GATE"), role="Gate drive + slew R"),
+    "C5": dict(**C10N, at=(24.4, 10.2, 90), pins=two("3V3", "GPS_GATE"), role="Slew C: V_IO ramp > 83 us"),
+    # ===================== BOTTOM =====================
+    "J2": dict(value="USB-C", mpn="TYPE-C-31-M-12", mfr="HRO", lcsc="C165948", fp=FP_USBC,
+               at=(21.5, 16, 0), side="B", pins=USBC_PINS, role="USB 2.0 + 5 V in (programming, charging)"),
+    "R9": dict(**R(*R5K1), at=(18, 9.6, 0), side="B", pins=two("CC1", "GND"), role="CC1 sink pull-down"),
+    "R10": dict(**R(*R5K1), at=(25, 9.6, 0), side="B", pins=two("CC2", "GND"), role="CC2 sink pull-down"),
+    "U5": dict(value="USBLC6-2SC6", mpn="USBLC6-2SC6", mfr="ST", lcsc="C7519", fp=FP_SOT236,
+               at=(21.5, 8.6, 0), side="B",
+               pins={"1": ("IO1", "USB_DP"), "2": ("GND", "GND"), "3": ("IO2", "USB_DN"),
+                     "4": ("IO2", "USB_DN"), "5": ("VBUS", "VBUS"), "6": ("IO1", "USB_DP")},
+               role="USB ESD"),
+    "C10": dict(**C47U, at=(21.5, 5.8, 0), side="B", pins=two("VBUS", "GND"), role="VBUS / charger input"),
+    "U4": dict(value="MCP73831", mpn="MCP73831T-2ACI/OT", mfr="Microchip", lcsc="C424093", fp=FP_SOT235,
+               at=(13.2, 5, 0), side="B",
+               pins={"1": ("STAT", "CHG_N"), "2": ("VSS", "GND"), "3": ("VBAT", "BAT"),
+                     "4": ("VDD", "VBUS"), "5": ("PROG", "PROG")},
+               role="1S Li-ion charger, 4.20 V"),
+    "R8": dict(**R(*R10K), at=(13.2, 7.9, 0), side="B", pins=two("PROG", "GND"), role="Charge current 1000/10k = 100 mA"),
+    "C11": dict(**C47U, at=(3.5, 6, 0), side="B", pins=two("BAT", "GND"), role="Charger output"),
+    "Q1": dict(value="AO3401A", mpn="AO3401A", mfr="AOS", lcsc="C15127", fp=FP_SOT23,
+               at=(13.2, 11, 0), side="B", pins={"1": ("G", "GND"), "2": ("S", "BAT"), "3": ("D", "PACK")},
+               role="Battery reverse-polarity protection"),
+    "J1": dict(value="BATT JST-PH", mpn="S2B-PH-SM4-TB(LF)(SN)", mfr="JST", lcsc="C295747", fp=FP_PH2,
+               at=(5, 13.5, 90), side="B",
+               pins={"1": ("+", "PACK"), "2": ("-", "GND"), "MP": ("MP", "GND")},
+               pintypes={"1": "power_out", "2": "power_out"},
+               role="Battery: Adafruit 1570 JST-PH lead"),
+    "Q4": dict(value="AO3401A", mpn="AO3401A", mfr="AOS", lcsc="C15127", fp=FP_SOT23,
+               at=(13.2, 15, 0), side="B", pins={"1": ("G", "VBUS"), "2": ("S", "VSYS"), "3": ("D", "BAT")},
+               role="Load sharing: battery -> VSYS only without USB"),
+    "R11": dict(**R(*R100K), at=(7, 3, 0), side="B", pins=two("VBUS", "GND"), role="Q4 gate pull-down"),
+    "D3": dict(value="B5819W", mpn="B5819W SL", mfr="CJ", lcsc="C8598", fp=FP_SOD123,
+               at=(12.6, 18.6, 0), side="B", pins={"1": ("K", "VSYS"), "2": ("A", "VBUS")},
+               role="Load sharing: USB -> VSYS"),
+    "U3": dict(value="ME6211C33M5G-N", mpn="ME6211C33M5G-N", mfr="Microne", lcsc="C82942", fp=FP_SOT235,
+               at=(30.1, 3, 0), side="B",
+               pins={"1": ("VIN", "VSYS"), "2": ("GND", "GND"), "3": ("EN", "VSYS"), "4": ("NC", None), "5": ("VOUT", "3V3")},
+               pintypes={"5": "power_out"}, role="3.3 V LDO 500 mA"),
+    "C1": dict(**C47U, at=(30.1, 6, 0), side="B", pins=two("VSYS", "GND"), role="LDO input"),
+    "C2": dict(**C47U, at=(34.1, 3, 90), side="B", pins=two("3V3", "GND"), role="LDO output"),
+    "C3": dict(**C47U, at=(36.6, 3, 90), side="B", pins=two("3V3", "GND"), role="E73 VDD bulk"),
+    "C4": dict(**C100N, at=(38.6, 3, 90), side="B", pins=two("3V3", "GND"), role="E73 VDD decoupling"),
+    "R1": dict(**R(*R100K), at=(34.1, 7, 0), side="B", pins=two("BAT", "VSENSE"), role="Battery divider top"),
+    "R2": dict(**R(*R100K), at=(34.1, 8.2, 0), side="B", pins=two("VSENSE", "GND"), role="Battery divider bottom"),
+    "C9": dict(**C100N, at=(36.6, 7, 0), side="B", pins=two("VSENSE", "GND"), role="SAADC sample cap"),
+    "C6": dict(**C47U, at=(10.4, 1.3, 0), side="B", pins=two("V_GPS", "GND"), role="GPS VCC bulk"),
+    "C7": dict(**C100N, at=(13, 1.3, 0), side="B", pins=two("V_GPS", "GND"), role="GPS VCC decoupling"),
+    "C8": dict(**C100N, at=(17.8, 4.2, 0), side="B", pins=two("3V3", "GND"), role="GPS V_BCKP"),
+    "R3": dict(**R(*R470), at=(25, 4.2, 0), side="B", pins=two("MCU_TX", "GPS_RXD"), role="UART TX series"),
+    # Test pads (bottom, bare). SWCLK / GND / SWDIO on 2.54 mm = Pi Debug Probe order.
+    "TP1": dict(value="SWCLK", fp=FP_TP, at=(29.1, 11, 0), side="B", pins={"1": ("1", "SWDCLK")}),
+    "TP2": dict(value="GND", fp=FP_TP, at=(31.64, 11, 0), side="B", pins={"1": ("1", "GND")}),
+    "TP3": dict(value="SWDIO", fp=FP_TP, at=(34.18, 11, 0), side="B", pins={"1": ("1", "SWDIO")}),
+    "TP4": dict(value="RST", fp=FP_TP, at=(36.72, 11, 0), side="B", pins={"1": ("1", "RESET_N")}),
+    "TP5": dict(value="3V3", fp=FP_TP, at=(39.26, 11, 0), side="B", pins={"1": ("1", "3V3")}),
+    "TP6": dict(value="BAT", fp=FP_TP, at=(39.26, 8, 0), side="B", pins={"1": ("1", "BAT")}),
 }
 
-# Copper keep-out for the BMD-350 antenna, datasheet section 6.1 / Figure 4:
-# 5.0 mm across the module between the pad rows, 3.125 mm in from the module
-# end, extended out to the board edge. All layers.
-ANTENNA_KEEPOUT = [(1.35, 0.0), (6.35, 0.0), (6.35, 3.30), (1.35, 3.30)]
+# Rule areas: (name, polygon, layers) -- layers "all" or "F" (top copper only).
+KEEPOUTS = [
+    # E73 ceramic antenna: module bottom 3.4 mm + out to the board edge, all layers.
+    ("E73_ANT", [(27.3, 15.6), (41.4, 15.6), (41.4, 20.0), (27.3, 20.0)], "all"),
+    # No top-layer tracks or vias inside the SAM-M10Q pad ring (u-blox IM 4.3).
+    ("GPS_BODY", [(3.0, 4.5), (14.0, 4.5), (14.0, 15.5), (3.0, 15.5)], "F"),
+    # No top-layer tracks or vias under the E73 shield.
+    ("E73_BODY", [(31.0, 4.4), (38.6, 4.4), (38.6, 15.0), (31.0, 15.0)], "F"),
+]
 
-# External items for the bench BOM (not on the PCB).
+SILK = [  # (x, y, text, size, side)
+    (21.5, 15.0, f"RC15 {REV}", 0.7, "F"),
+    (5.0, 19.2, "BATT", 0.6, "B"),
+]
+TP_LABEL_DY = 1.5   # labels below the test pads
+
+# KiKit tab annotations on the edge: away from USB-C/JST mouths and both antennas.
+PANEL_TABS = [(0.0, 3.0, 180), (6.0, 0.0, 90), (12.0, 0.0, 90), (4.0, 20.0, 270), (9.0, 20.0, 270)]
+
 EXTERNAL = [
-    ("GPS", "Flywoo", "GOKU GM10 Nano V3.1", "GPS receiver, 3.3-5 V, 115200 baud default, 10 Hz",
-     "https://flywoo.net/products/goku-gm10-nano-v3.1-gps"),
-    ("GPS cable", "Generic", "JST-SH 1.0 mm 4-pin pre-crimped lead, 100 mm",
-     "Plug end to J3; solder the bare end to the GPS pads (VCC, GND, TX, RX)", ""),
     ("Battery", "Adafruit", "1570", "Protected 1S LiPo 100 mAh, JST-PH lead (plugs into J1)",
      "https://www.adafruit.com/product/1570"),
-    ("Charger", "Adafruit", "4410", "Micro-Lipo USB-C charger, leave 500 mA jumper open (100 mA)",
-     "https://www.adafruit.com/product/4410"),
-    ("Debug probe", "Raspberry Pi", "Debug Probe (SC0889)", "CMSIS-DAP SWD probe; its JST-SH cable plugs into J2",
+    ("USB-C cable", "Generic", "USB-C to USB-A/C", "Programming (UF2 drag-and-drop) and charging", ""),
+    ("SWD (one time)", "Raspberry Pi", "Debug Probe", "Only to load the UF2 bootloader into a blank E73 via TP1-TP3",
      "https://www.raspberrypi.com/products/debug-probe/"),
-    ("Bench supply", "Generic", "Current-limited 0-5 V supply", "First power-up at 3.8 V / 100 mA into J1", ""),
 ]

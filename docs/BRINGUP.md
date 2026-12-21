@@ -1,14 +1,15 @@
-# Bring-up: power, program, test
+# Bring-up (B04): power, program, test
+
+For B03 (BMD-350 + Flywoo), see `git show B03:docs/BRINGUP.md`.
 
 ## You need
 
-| Item | Why |
+| Item | When |
 | --- | --- |
-| Raspberry Pi Debug Probe | SWD programming and RTT log. Its JST-SH "D" cable plugs straight into J2 |
-| Current-limited bench supply | First power-up |
-| Adafruit 1570 pack, 4410 charger, USB-C supply | Normal power |
-| 4-pin JST-SH 1.0 mm pigtail | GPS cable: plug into J3, solder the bare end to the Flywoo pads |
-| Multimeter, optional logic analyser | Rails, polarity and UART levels |
+| USB-C cable | Always: programming, console, charging |
+| Raspberry Pi Debug Probe | **Once per board**, to load the UF2 bootloader into the blank E73 (TP1–TP3) |
+| Adafruit 1570 pack | Running off USB |
+| Multimeter, optional USB power meter | Rails, charge current |
 
 One-time host setup:
 
@@ -20,72 +21,83 @@ make image
 sudo cp tools/udev/99-rc15-probe.rules /etc/udev/rules.d/ && sudo udevadm control --reload && sudo udevadm trigger
 ```
 
-## 1. Inspect before power
+## 1. Inspect
 
-- With nothing plugged in, check VBAT, 3V3 and V_GPS against GND (TP1, TP2, TP5 vs TP3). None of them should read as a short.
-- In the JLC X-ray, check the BMD-350 joints.
+With nothing plugged in, check 3V3 (TP5) and BAT (TP6) against GND (TP2). Neither should be a short.
 
-## 2. First power: bench supply, no GPS
+## 2. First power from USB, no pack
 
-1. Set the supply to 3.8 V with a 100 mA current limit. Connect it to J1, + to pin 1. If you can, use a JST-PH lead.
-2. Current should be a few mA. If it sits at the limit or anything gets warm, stop.
-3. TP2 should read 3.3 V ±2 %. TP5 (V_GPS) should read 0 V, because the GPS switch is off by default.
+Plug in USB-C, ideally through a USB power meter. You should see:
+- current around 10 mA or less;
+- 3.3 V at TP5;
+- the red charge LED off or flickering, because there's no pack yet.
 
-## 3. Program
+## 3. Load the bootloader (once)
 
-Plug the probe's USB into the PC and its D cable into J2. Keep the bench supply on: the probe does not power the target.
+1. Connect the Pi Debug Probe's 0.1-inch lead to TP1 SWCLK, TP2 GND and TP3 SWDIO. The pads are on 2.54 mm pitch, so a 3-pin header held against them works. Keep USB-C plugged in to power the board.
+2. Load the bootloader:
 
 ```bash
 make probe
 ```
 
 ```bash
-make backup
+make bootloader
 ```
 
-`make backup` saves the factory flash and UICR. The UICR holds the module's public BLE MAC, and a chip erase wipes it. **Do this before anything else.**
+This erases the E73 and writes Adafruit's `feather_nrf52840_express` bootloader 0.11.0 from `tools/bootloader/`. The file's checksum is verified first.
 
-```bash
-make fw
-```
+3. Unplug and replug USB while holding SW1. A drive named **FTHR840BOOT** should appear. You won't need the probe again unless the bootloader is erased.
 
-```bash
-make flash-blinky
-```
+## 4. Program over USB (every time)
 
-D1 should pulse once per second, and pressing SW1 should light it solid. If the probe can't connect, the module may be locked from the factory: run `make erase` (it asks for confirmation), then `make restore-mac` if you want the label MAC back.
+1. Build both images:
 
-## 4. GPS
+   ```bash
+   make fw
+   ```
 
-1. Remove power. Make the GPS lead with pin 1 VCC, 2 GND, 3 GPS TX, 4 GPS RX, and solder it to the Flywoo's `3.3-5V`, `GND`, `TX` and `RX` pads.
-2. Flash the logger:
+2. Hold SW1 while plugging in USB-C, then flash the bring-up test:
+
+   ```bash
+   make flash-blinky
+   ```
+
+   D1 pulses once per second. Pressing SW1 lights it solid.
+
+3. Hold SW1 while plugging in USB-C again, then flash the logger:
 
    ```bash
    make flash
    ```
 
+4. Open the log:
+
    ```bash
-   make rtt
+   make console
    ```
 
-3. RTT should show `GPS power on`, then `sent CFG-VALSET` and `UBX-ACK-ACK`. Outdoors, the LED changes from one blink to two blinks per second once there is a fix.
-4. Measure V_GPS (TP5) and the supply current during cold start.
+   It shows `GPS power on`, then `sent CFG-VALSET`, then `UBX-ACK-ACK`. Outdoors, the LED goes from 1 blink to 2 blinks per second once there's a fix.
 
-## 5. Battery
+If the drive doesn't appear, check `dmesg`. On some desktops you mount it by clicking it. `UF2_DRIVE=/path make flash` overrides the mount path.
 
-Charge the pack on the 4410 off the board, then plug it into J1. The first time, confirm polarity with a meter at TP1. With a reversed pack, Q1 blocks it and TP1 reads about 0 V.
+## 5. Battery and charging
+
+1. Plug the pack into J1. The first time, check TP6 (BAT) with a meter.
+2. Plug in USB: the red LED should light, with about 100 mA into the pack.
+3. Unplug USB: the board keeps running from the pack, through Q4.
 
 ## 6. Record and download
 
-1. Short-press SW1. The LED stays mostly on while recording. Drive, then short-press again to stop.
-2. Phone: serve `software/phone/index.html` over HTTPS and open it in Chrome on Android. Choose *Connect BLE* → RC15, enter the run ID (1 for the first run) and press *Download*.
+1. Short-press SW1 to start recording; the LED stays mostly on. Press again to stop.
+2. Phone: open `software/phone/index.html` over HTTPS in Chrome on Android, choose *Connect BLE* → RC15, enter the run ID and press *Download*.
    - Any BLE UART app also works: send `LIST`, `STATUS` or `GET 1 0`.
-3. To erase all runs, hold SW1 for 5 s. The LED flickers to confirm.
+3. To erase all runs, hold SW1 for 5 s while the app is running.
 
-## Pilot acceptance (from B02's list, still valid)
+## Pilot acceptance
 
-- **Rails:** VBAT and V_GPS hold up across acquisition, logging and download over the full pack discharge. Low-battery cut-off happens at about 3.45 V.
-- **Speed:** zero at rest. At a steady speed it matches an independent reference. Check again with the motor running.
-- **Logging:** a GPS dropout is logged as gaps. Pulling the pack mid-run loses at most 3.2 s, and the run is recovered on next boot (RTT shows `recovered uncommitted page`).
-- **Download:** the downloaded CSV matches the flash log, the CRC matches, and the viewer's peak equals the best-5 value.
-- **BLE range:** test it in the final mounting position.
+- Speed is zero at rest, and matches a reference at steady speed. Confirm the rate is 10 Hz.
+- A GPS dropout is logged as gaps, not zeros. Pulling the pack mid-run loses at most 3.2 s.
+- The downloaded CSV's CRC matches, and the peak equals best-5.
+- Check BLE range and GPS fix time in the final mounting position, with the motor running.
+- Measure charge current, check termination with USB in and the board running, and measure runtime on the pack.

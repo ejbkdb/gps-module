@@ -346,6 +346,10 @@
       },
       {
         "netclass": "Power",
+        "pattern": "/BAT"
+      },
+      {
+        "netclass": "Power",
         "pattern": "/GND"
       },
       {
@@ -354,15 +358,15 @@
       },
       {
         "netclass": "Power",
-        "pattern": "/VBAT"
+        "pattern": "/VBUS"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "/VSYS"
       },
       {
         "netclass": "Power",
         "pattern": "/V_GPS"
-      },
-      {
-        "netclass": "Power",
-        "pattern": "/V_GPS_SW"
       }
     ]
   },
@@ -391,7 +395,7 @@
   },
   "sheets": [
     [
-      "a0ebf7a6-133d-5c83-9369-d1f96c6ef077",
+      "a225e26a-42be-5439-8035-0bbb9fe103f8",
       "Root"
     ]
   ],

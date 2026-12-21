@@ -3,7 +3,7 @@
  * Button: short press = start/stop recording, hold 5 s = erase all runs.
  * LED:    1 short blink/s = no fix, 2 blinks/s = fix, mostly on = recording,
  *         fast flicker = low battery (GPS switched off).
- * Debug output goes to SEGGER RTT (`make rtt`). */
+ * Debug output goes to the USB serial port (CDC ACM). */
 #include <zephyr/kernel.h>
 #include <zephyr/drivers/gpio.h>
 #include <zephyr/logging/log.h>
@@ -112,7 +112,7 @@ int main(void)
 	}
 	int mv = battery_mv();
 
-	LOG_INF("RC15 B03 logger, VBAT %d mV", mv);
+	LOG_INF("RC15 B04 logger, VBAT %d mV", mv);
 	if (mv < 0 || mv >= LOW_MV) {
 		gps_power(true);
 	} else {

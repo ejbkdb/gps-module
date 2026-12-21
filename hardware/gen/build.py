@@ -57,52 +57,76 @@ def fpname(ref):
 # --------------------------------------------------------------------------
 # Footprint library
 # --------------------------------------------------------------------------
-def bmd350_pads():
-    """BMD-350 land pattern, datasheet UBX-19033354 Figure 4, top view, module
-    frame: x along the 8.65 mm length (antenna end at -x), y across, y down."""
-    pos = {}
-    xs = [-3.875, -2.65, -1.425, -.575, .275, 1.125, 1.975, 2.825, 3.90]
-    for j, x in enumerate(xs):
-        pos[[1, 2, 3, 5, 7, 9, 11, 13, 15][j]] = (x, 2.775)
-        pos[[39, 38, 37, 35, 33, 31, 29, 27, 26][j]] = (x, -2.775)
-    for j, x in enumerate([-1, -.15, .70, 1.55, 2.4, 3.25]):
-        pos[4 + 2 * j] = (x, 2.125)
-        pos[[36, 34, 32, 30, 28, 25][j]] = (x, -2.125)
-    for i in range(16, 25):
-        pos[i] = (3.9 if i % 2 == 0 else 3.25, (20 - i) * .425)
-    for i, x, y in [(40, -1, 1.275), (41, .7, 1.275), (42, 2.4, 1.275), (43, 2.4, 0),
-                    (44, 2.4, -1.275), (45, .7, -1.275), (46, -1, -1.275), (47, -1, 0)]:
-        pos[i] = (x, y)
-    assert sorted(pos) == list(range(1, 48))
-    return pos
+def e73_pads():
+    """Ebyte E73-2G4M08S1C (nRF52840), user manual v1.9 section 3, converted to
+    top view. Module 13 x 18 mm, origin at centre, antenna end at +Y.
+    Edge (castellated) lands 0.8 x 1.5 mm reaching 0.5 mm past the module edge;
+    inner pads 0.8 x 0.8 mm at 2.1 mm from the edge; pitch 1.27 mm."""
+    pads = {}
+    def put(n, mx, my, w, h):
+        pads[n] = (round(mx - 6.5, 4), round(my - 9.0, 4), w, h)
+    for k in range(1, 11):                                   # right edge, 1 at the bottom
+        put(k, 12.75, 2.60 + (10 - k) * 1.27, 1.5, 0.8)
+    put(26, 0.25, 2.60, 1.5, 0.8)                            # left edge
+    for n in range(27, 44, 2):
+        put(n, 0.25, 3.87 + (n - 27) / 2 * 1.27, 1.5, 0.8)
+    for n in range(28, 43, 2):                               # left inner
+        put(n, 2.1, 4.505 + (n - 28) / 2 * 1.27, 0.8, 0.8)
+    for n in range(11, 26, 2):                               # top edge, 11 at the right
+        put(n, 13 - (2.06 + (n - 11) / 2 * 1.27), 0.25, 0.8, 1.5)
+    for n in range(12, 25, 2):                               # top inner
+        put(n, 13 - (2.695 + (n - 12) / 2 * 1.27), 2.1, 0.8, 0.8)
+    assert sorted(pads) == list(range(1, 44))
+    return pads
+
+
+def fp_text_head(name, descr, value):
+    return [f'(footprint "{name}" (version 20241229) (generator "rc15-build")', '  (layer "F.Cu")',
+            f'  (descr "{descr}")',
+            '  (property "Reference" "REF**" (at 0 0 0) (layer "F.SilkS") (hide yes) (effects (font (size 0.8 0.8) (thickness 0.12))))',
+            f'  (property "Value" "{value}" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 0.8 0.8) (thickness 0.12))))',
+            '  (attr smd)']
+
+
+def rect(x0, y0, x1, y1, layer, w=0.1):
+    return f'  (fp_rect (start {f(x0)} {f(y0)}) (end {f(x1)} {f(y1)}) (stroke (width {w}) (type default)) (fill no) (layer "{layer}"))'
+
+
+def build_e73():
+    t = fp_text_head("E73-2G4M08S1C", "Ebyte E73-2G4M08S1C nRF52840 module, 13x18 mm, per user manual v1.9. Ceramic antenna at +Y: keep copper clear.", "E73-2G4M08S1C")
+    t += [rect(-6.5, -9, 6.5, 9, "F.Fab"), rect(-7.25, -9.75, 7.25, 9.25, "F.CrtYd", 0.05),
+          '  (fp_line (start -6.5 5.6) (end 6.5 5.6) (stroke (width 0.1) (type dash)) (layer "F.Fab"))',
+          '  (fp_text user "ANT" (at 0 7.3 0) (layer "F.Fab") (effects (font (size 0.8 0.8) (thickness 0.12))))',
+          '  (fp_text user "${REFERENCE}" (at 0 -1 0) (layer "F.Fab") (effects (font (size 1.2 1.2) (thickness 0.18))))',
+          '  (fp_circle (center 7.6 5.03) (end 7.75 5.03) (stroke (width 0.25) (type default)) (fill yes) (layer "F.SilkS"))',
+          '  (fp_line (start -6.65 9.15) (end 6.65 9.15) (stroke (width 0.12) (type default)) (layer "F.SilkS"))']
+    for n, (x, y, w, h) in sorted(e73_pads().items()):
+        t.append(f'  (pad "{n}" smd rect (at {f(x)} {f(y)}) (size {w} {h}) (layers "F.Cu" "F.Paste" "F.Mask"))')
+    t.append(f'  (model "${{KIPRJMOD}}/{NAME}.3dshapes/E73-2G4M08S1C.wrl" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))')
+    t.append(')')
+    return "\n".join(t) + "\n"
+
+
+def build_sam_m10q():
+    """KiCad's ublox_SAM-M8Q land pattern is identical to the SAM-M10Q one
+    (IM UBX-22020019 Fig. 23: 1.8 x 1.5 mm pads, 1.9 mm pitch, centres at 6.6 mm;
+    datasheet: pin-to-pin compatible). Copied under the M10Q name."""
+    text = (STOCK / "RF_GPS.pretty" / "ublox_SAM-M8Q.kicad_mod").read_text()
+    text = text.replace('"ublox_SAM-M8Q"', '"ublox_SAM-M10Q"', 1)
+    text = re.sub(r'\(model "[^"]*"', f'(model "${{KIPRJMOD}}/{NAME}.3dshapes/ublox_SAM-M10Q.wrl"', text, count=1)
+    return text
+
+
+CUSTOM_FP = {"E73-2G4M08S1C": build_e73, "ublox_SAM-M10Q": build_sam_m10q}
 
 
 def build_lib():
     PRETTY.mkdir(exist_ok=True)
     for old in PRETTY.glob("*.kicad_mod"):
         old.unlink()
-    L, W = 8.65 / 2, 6.4 / 2
-    t = [f'(footprint "BMD-350" (version 20241229) (generator "rc15-build")',
-         '  (layer "F.Cu")',
-         '  (descr "u-blox BMD-350 nRF52832 module, land pattern per UBX-19033354 R30 Fig. 4. Antenna end at -X.")',
-         '  (property "Reference" "REF**" (at 0 -4.2 0) (layer "F.SilkS") (hide yes) (effects (font (size 0.6 0.6) (thickness 0.1))))',
-         '  (property "Value" "BMD-350-A-R" (at 0 4.2 0) (layer "F.Fab") (effects (font (size 0.6 0.6) (thickness 0.1))))',
-         '  (attr smd)',
-         f'  (fp_rect (start {-L} {-W}) (end {L} {W}) (stroke (width 0.1) (type default)) (fill no) (layer "F.Fab"))',
-         f'  (fp_rect (start {-L - .25} {-W - .25}) (end {L + .25} {W + .25}) (stroke (width 0.05) (type default)) (fill no) (layer "F.CrtYd"))',
-         f'  (fp_line (start {-L + 3.125} {-W}) (end {-L + 3.125} {W}) (stroke (width 0.1) (type dash)) (layer "F.Fab"))',
-         f'  (fp_text user "ANT" (at {-L + 1.5} 0 90) (layer "F.Fab") (effects (font (size 0.6 0.6) (thickness 0.1))))',
-         '  (fp_text user "${REFERENCE}" (at 1.5 0 0) (layer "F.Fab") (effects (font (size 1 1) (thickness 0.15))))',
-         # silk: right-end bracket only (antenna end and pad rows stay clear) + pin-1 dot
-         f'  (fp_line (start {L - 1.2} {-W - .15}) (end {L + .15} {-W - .15}) (stroke (width 0.12) (type default)) (layer "F.SilkS"))',
-         f'  (fp_line (start {L + .15} {-W - .15}) (end {L + .15} {W + .15}) (stroke (width 0.12) (type default)) (layer "F.SilkS"))',
-         f'  (fp_line (start {L + .15} {W + .15}) (end {L - 1.2} {W + .15}) (stroke (width 0.12) (type default)) (layer "F.SilkS"))',
-         f'  (fp_circle (center {-L - .35} {W + .35}) (end {-L - .25} {W + .35}) (stroke (width 0.2) (type default)) (fill yes) (layer "F.SilkS"))']
-    for n, (x, y) in sorted(bmd350_pads().items()):
-        t.append(f'  (pad "{n}" smd rect (at {f(x)} {f(y)}) (size 0.4 0.4) (layers "F.Cu" "F.Paste" "F.Mask"))')
-    t.append('  (model "${KIPRJMOD}/RC15.3dshapes/BMD-350.wrl" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))')
-    t.append(')')
-    (PRETTY / "BMD-350.kicad_mod").write_text("\n".join(t) + "\n")
+    for name, fn in CUSTOM_FP.items():
+        if any(p["fp"] == ("RC15", name) for p in D.PARTS.values()):
+            (PRETTY / f"{name}.kicad_mod").write_text(fn())
     made = models.write_models(SHAPES)
     for p in D.PARTS.values():
         lib, name = p["fp"]
@@ -122,15 +146,13 @@ def build_lib():
 # Schematic (one A3 sheet, box symbols, nets by local labels)
 # --------------------------------------------------------------------------
 GROUPS = [  # (title, x, y, refs stacked top to bottom)
-    ("1  Radio + MCU", 30, 45, ["U1"]),
-    ("", 30, 160, ["C6"]),
-    ("2  Battery in + 3.3 V", 115, 45, ["J1", "Q1", "C1", "U3", "C2"]),
-    ("3  Battery sense", 115, 205, ["R1", "R2", "C9"]),
-    ("4  GPS power switch", 200, 45, ["Q2", "R9", "Q3", "R10", "FB1", "C4", "C5"]),
-    ("5  GPS connector + UART", 285, 45, ["J3", "U2", "C3", "R6", "R4", "R3"]),
-    ("6  Programming (SWD)", 285, 190, ["J2", "R7", "R8"]),
-    ("7  Status + button", 200, 215, ["D1", "R5", "SW1"]),
-    ("8  Test pads (bottom)", 365, 45, ["TP1", "TP2", "TP3", "TP4", "TP5", "TP6"]),
+    ("1  MCU + BLE (nRF52840)", 30, 45, ["U1"]),
+    ("", 30, 185, ["C3", "C4"]),
+    ("2  GPS (SAM-M10Q) + power switch", 115, 45, ["U2", "Q2", "R6", "R7", "C5", "C6", "C7", "C8", "R3"]),
+    ("3  USB-C", 200, 45, ["J2", "U5", "R9", "R10", "C10"]),
+    ("4  Charger, battery, power path", 285, 45, ["U4", "R8", "C11", "D2", "R4", "Q1", "J1", "Q4", "R11", "D3"]),
+    ("5  3.3 V, sense, UI, test pads", 365, 45, ["U3", "C1", "C2", "R1", "R2", "C9", "D1", "R5", "SW1",
+                                                 "TP1", "TP2", "TP3", "TP4", "TP5", "TP6"]),
 ]
 G = 2.54
 
@@ -147,7 +169,7 @@ def sym_geometry(ref):
     elif len(pads) == 2 or ref == "U1" or len(pads) > 2:
         half = (len(pads) + 1) // 2
         left, right = pads[:half], pads[half:]
-    w = 7 * G if ref == "U1" else 3 * G
+    w = 7 * G if len(pads) > 12 else 3 * G
     rows = max(len(left), len(right), 1)
     h = (rows - 1) * G / 2 + G
     pins = {}
@@ -162,10 +184,8 @@ def pin_type(ref, pad, name):
     p = D.PARTS[ref]
     if pad in p.get("pintypes", {}):
         return p["pintypes"][pad]
-    if ref == "U1":
-        return "power_in" if name in ("GND", "VCC") else "bidirectional"
-    if ref == "J1" and pad in ("1", "2"):
-        return "power_out"   # the pack drives PACK and is the ground reference
+    if ref.startswith("U") and len(p["pins"]) > 12:
+        return "passive" if name == "GND" else "bidirectional"
     return "passive"
 
 
@@ -175,7 +195,7 @@ def build_sch():
     def text(x, y, s, size=1.8):
         body.append(f'  (text "{s}" (exclude_from_sim no) (at {f(x)} {f(y)} 0) (effects (font (size {size} {size})) (justify left bottom)) (uuid "{uid("t" + s + str(x) + str(y))}"))')
 
-    text(30, 22, f"RC15 / FLYWOO GPS SPEED LOGGER  |  {D.REV}  |  {D.BOARD_W:g} x {D.BOARD_H:g} mm  |  4-layer", 3)
+    text(30, 22, f"RC15 / GPS SPEED LOGGER  |  {D.REV}  |  {D.BOARD_W:g} x {D.BOARD_H:g} mm  |  4-layer", 3)
     text(30, 30, "Generated from hardware/gen/design.py - edit there, then run `make hw`.", 1.6)
     for title, gx, gy, refs in GROUPS:
         if title:
@@ -342,11 +362,11 @@ def build_pcb():
         x, y, rot = p["at"]
         fp.SetPosition(mm(x, y))
         fp.SetOrientationDegrees(rot)
-        if p.get("side") == "B":
+        if p.get("side") == "B":  # mirror left-right about the part centre, as KiCad's F key does
             try:
-                fp.Flip(fp.GetPosition(), pcbnew.FLIP_DIRECTION_TOP_BOTTOM)
+                fp.Flip(fp.GetPosition(), pcbnew.FLIP_DIRECTION_LEFT_RIGHT)
             except (AttributeError, TypeError):
-                fp.Flip(fp.GetPosition(), False)
+                fp.Flip(fp.GetPosition(), True)
         if ref.startswith("TP"):
             fp.SetAttributes(pcbnew.FP_SMD | pcbnew.FP_EXCLUDE_FROM_POS_FILES | pcbnew.FP_EXCLUDE_FROM_BOM)
         fp.Reference().SetVisible(False)
@@ -391,11 +411,12 @@ def build_pcb():
     full = [(0, 0), (W, 0), (W, H), (0, H)]
     poly_zone(board, pcbnew.In1_Cu, full, net("/GND"))
     poly_zone(board, pcbnew.In2_Cu, full, net("/3V3"))
-    cu = pcbnew.LSET()
-    for l in (pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu):
-        cu.AddLayer(l)
-    poly_zone(board, cu, D.ANTENNA_KEEPOUT, rule=True, name="ANTENNA")
-    # Silkscreen labels
+    for name, pts, which in D.KEEPOUTS:
+        ls = pcbnew.LSET()
+        for l in ((pcbnew.F_Cu,) if which == "F" else (pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu)):
+            ls.AddLayer(l)
+        poly_zone(board, ls, pts, rule=True, name=name)
+
     def silk(x, y, s, size=0.8, layer=pcbnew.F_SilkS, mirror=False):
         t = pcbnew.PCB_TEXT(board)
         t.SetText(s)
@@ -405,16 +426,25 @@ def build_pcb():
         t.SetTextThickness(pcbnew.FromMM(0.12))
         t.SetMirrored(mirror)
         board.Add(t)
-    silk(10.9, 18.0, "+", 0.9)
-    silk(14.1, 18.0, "-", 0.9)
-    silk(18.9, 17.4, "GPS", 0.7)
-    silk(3.1, 18.7, "SWD", 0.7)
-    silk(10.0, 14.5, f"RC15 {D.REV}", 0.8, pcbnew.B_SilkS, True)
-    for ref in ("TP1", "TP2", "TP3", "TP4", "TP5", "TP6"):
+    for x, y, text, size, side in D.SILK:
+        silk(x, y, text, size, pcbnew.B_SilkS if side == "B" else pcbnew.F_SilkS, side == "B")
+    # Battery polarity next to the actual J1 pads (they move when the part is flipped).
+    j1 = board.FindFootprintByReference("J1")
+    if j1:
+        side_l = pcbnew.B_SilkS if j1.GetLayer() == pcbnew.B_Cu else pcbnew.F_SilkS
+        o = j1.GetPosition()
+        for pad in j1.Pads():
+            if pad.GetNumber() in ("1", "2"):
+                c = pad.GetPosition()
+                dx, dy = pcbnew.ToMM(c.x - o.x), pcbnew.ToMM(c.y - o.y)
+                # step out along the pad's long (tail) axis so each sign sits beside its own pad
+                ux, uy = (math.copysign(1, dx), 0) if abs(dx) > abs(dy) else (0, math.copysign(1, dy))
+                silk(pcbnew.ToMM(c.x) - ORG[0] + 2.4 * ux, pcbnew.ToMM(c.y) - ORG[1] + 2.4 * uy,
+                     "+" if pad.GetNumber() == "1" else "-", 0.9, side_l, side_l == pcbnew.B_SilkS)
+    tps = [r for r in D.PARTS if r.startswith("TP")]
+    for i, ref in enumerate(tps):
         x, y, _ = D.PARTS[ref]["at"]
-        dy = 0 if x > 15 else (1.4 if ref == "TP5" else -1.4)
-        label = f'{ref} {D.PARTS[ref]["value"].replace("RESET_N", "RST")}'
-        silk(x - 3.2 if x > 15 else x, y + dy, label, 0.6, pcbnew.B_SilkS, True)
+        silk(x, y + (D.TP_LABEL_DY if i % 2 == 0 else -D.TP_LABEL_DY), D.PARTS[ref]["value"], 0.6, pcbnew.B_SilkS, True)
     board.Save(str(PCB))
     print(f"pcb: {len(D.PARTS)} footprints placed on {W:g} x {H:g} mm, 4 layers")
 
@@ -422,7 +452,64 @@ def build_pcb():
 # --------------------------------------------------------------------------
 # Autoroute with Freerouting via Specctra DSN/SES
 # --------------------------------------------------------------------------
-def build_route(passes=40):
+def stitch(board, pitch=2.5, drill=0.2, size=0.45, gap=0.25):
+    """GND stitching vias on a grid wherever they clear every pad, track, via,
+    keep-out and the board edge by `gap`. Ties the F/B pours to In1 and gives
+    both antennas a well-connected ground."""
+    import pcbnew
+    gnd = board.FindNet("/GND")
+    r = size / 2 + gap
+    obst = []  # (kind, data)
+    for fp in board.GetFootprints():
+        for pad in fp.Pads():
+            bb = pad.GetBoundingBox()
+            obst.append(("box", (pcbnew.ToMM(bb.GetLeft()) - ORG[0] - r, pcbnew.ToMM(bb.GetTop()) - ORG[1] - r,
+                                 pcbnew.ToMM(bb.GetRight()) - ORG[0] + r, pcbnew.ToMM(bb.GetBottom()) - ORG[1] + r)))
+    for t in board.GetTracks():
+        if t.GetClass() == "PCB_VIA":
+            c = t.GetPosition()
+            obst.append(("pt", (pcbnew.ToMM(c.x) - ORG[0], pcbnew.ToMM(c.y) - ORG[1], pcbnew.ToMM(t.GetWidth(pcbnew.F_Cu)) / 2 + r)))
+        else:
+            a, b = t.GetStart(), t.GetEnd()
+            obst.append(("seg", (pcbnew.ToMM(a.x) - ORG[0], pcbnew.ToMM(a.y) - ORG[1], pcbnew.ToMM(b.x) - ORG[0],
+                                 pcbnew.ToMM(b.y) - ORG[1], pcbnew.ToMM(t.GetWidth()) / 2 + r)))
+    for _, pts, _ in D.KEEPOUTS:
+        xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+        obst.append(("box", (min(xs) - r, min(ys) - r, max(xs) + r, max(ys) + r)))
+
+    def free(x, y):
+        for kind, d in obst:
+            if kind == "box" and d[0] <= x <= d[2] and d[1] <= y <= d[3]:
+                return False
+            if kind == "pt" and (x - d[0]) ** 2 + (y - d[1]) ** 2 < d[2] ** 2:
+                return False
+            if kind == "seg":
+                x1, y1, x2, y2, rr = d
+                dx, dy = x2 - x1, y2 - y1
+                L2 = dx * dx + dy * dy
+                u = 0 if L2 == 0 else max(0, min(1, ((x - x1) * dx + (y - y1) * dy) / L2))
+                if (x - x1 - u * dx) ** 2 + (y - y1 - u * dy) ** 2 < rr * rr:
+                    return False
+        return True
+    n, y = 0, 1.0
+    while y < D.BOARD_H - 0.9:
+        x = 1.0
+        while x < D.BOARD_W - 0.9:
+            if free(x, y):
+                v = pcbnew.PCB_VIA(board)
+                v.SetPosition(mm(x, y))
+                v.SetDrill(pcbnew.FromMM(drill))
+                v.SetWidth(pcbnew.FromMM(size))
+                v.SetNet(gnd)
+                board.Add(v)
+                obst.append(("pt", (x, y, size / 2 + r)))
+                n += 1
+            x += pitch
+        y += pitch
+    print(f"stitch: {n} GND vias")
+
+
+def build_route(passes=60):
     import pcbnew
     board = pcbnew.LoadBoard(str(PCB))
     dsn, ses = HW / f"{NAME}.dsn", HW / f"{NAME}.ses"
@@ -432,6 +519,7 @@ def build_route(passes=40):
     subprocess.run(cmd, check=True, cwd=HW)
     board = pcbnew.LoadBoard(str(PCB))
     assert pcbnew.ImportSpecctraSES(board, str(ses)), "SES import failed"
+    stitch(board)
     # Outer-layer ground pours are added only after routing so the router has
     # to give every GND pad a real via to the In1 plane.
     gnd = board.FindNet("/GND")
@@ -527,20 +615,21 @@ def build_assembly():
     text(b1, 0, -2.4, f"RC15 {D.REV} - TOP (component side)", 0.9, pcbnew.Cmts_User, bold=True)
     text(b1, 0, -1.1, "Antenna keep-out top-left. Pin-1 / cathode marks on outlines.", 0.45, pcbnew.Cmts_User)
     text(b1, D.BOARD_W, -2.4, f"RC15 {D.REV} - BOTTOM (seen from below)", 0.9, pcbnew.B_Fab, mirror=True, bold=True)
-    text(b1, D.BOARD_W, -1.1, "Bare test pads only - nothing assembled on this side.", 0.45, pcbnew.B_Fab, mirror=True)
+    text(b1, D.BOARD_W, -1.1, "Power section, USB-C, battery connector, SWD/test pads.", 0.45, pcbnew.B_Fab, mirror=True)
     v1 = work / f"{NAME}-views.kicad_pcb"
     b1.Save(str(v1))
     # page 2: parts table beside a small board view
     b2 = scratch()
-    top = sorted((r for r in D.PARTS if not r.startswith("TP")), key=key)
+    top = sorted((r for r in D.PARTS if not r.startswith("TP")), key=lambda r: (D.PARTS[r].get("side", "F") != "F", key(r)))
     x0 = D.BOARD_W + 3
-    text(b2, 0, -2.4, f"RC15 {D.REV} - parts ({len(top)} placed, top side)", 0.9, pcbnew.Cmts_User, bold=True)
-    for dx, head in [(0, "Ref"), (3.2, "Value"), (11.5, "MPN"), (27.5, "LCSC"), (33.2, "Function")]:
-        text(b2, x0 + dx, 0.4, head, 0.65, pcbnew.Cmts_User, bold=True)
+    text(b2, 0, -2.4, f"RC15 {D.REV} - parts ({len(top)} placed; T = top, B = bottom)", 0.9, pcbnew.Cmts_User, bold=True)
+    for dx, head in [(0, "Ref"), (2.6, "Side"), (4.4, "Value"), (12.4, "MPN"), (24.5, "LCSC"), (30.0, "Function")]:
+        text(b2, x0 + dx, -0.6, head, 0.5, pcbnew.Cmts_User, bold=True)
     for i, r in enumerate(top):
         p = D.PARTS[r]
-        for dx, s in [(0, r), (3.2, p["value"]), (11.5, p["mpn"]), (27.5, p["lcsc"]), (33.2, p.get("role", "")[:48])]:
-            text(b2, x0 + dx, 1.6 + i * 0.95, s, 0.55, pcbnew.Cmts_User)
+        for dx, s in [(0, r), (2.6, p.get("side", "F").replace("F", "T")), (4.4, p["value"]), (12.4, p["mpn"][:22]),
+                      (24.5, p["lcsc"]), (30.0, p.get("role", "")[:52])]:
+            text(b2, x0 + dx, 0.6 + i * 0.62, s, 0.45, pcbnew.Cmts_User)
     v2 = work / f"{NAME}-table.kicad_pcb"
     b2.Save(str(v2))
     common = ["--mode-single", "--sketch-pads-on-fab-layers", "--exclude-value", "--black-and-white",
@@ -577,7 +666,6 @@ def write_bom():
             w.writerow([what, 1, what, mfr, part, "", "", f"{note} {url}".strip()])
 
 
-TABS = [(0.0, 5.5, 180), (0.0, 24.0, 180), (None, 4.5, 0), (None, 23.0, 0)]  # x=None -> right edge
 
 
 def kikit_fab(board, outdir):
@@ -627,12 +715,12 @@ def build_panel():
     work.mkdir(parents=True, exist_ok=True)
     board = pcbnew.LoadBoard(str(PCB))
     tablib = next(Path("/opt/kikit/lib").glob("python3*/site-packages/kikit/resources/kikit.pretty"))
-    for i, (x, y, rot) in enumerate(TABS):
+    for i, (x, y, rot) in enumerate(D.PANEL_TABS):
         fp = pcbnew.FootprintLoad(str(tablib), "Tab")
         board.Add(fp)
         fp.SetFPID(pcbnew.LIB_ID("kikit", "Tab"))
         fp.SetReference(f"KIKIT_TAB{i + 1}")
-        fp.SetPosition(mm(0.0 if x == 0.0 else D.BOARD_W, y))  # KiKit wants it on the edge
+        fp.SetPosition(mm(x, y))  # KiKit wants the annotation exactly on the board edge
         fp.SetOrientationDegrees(rot)
     src = work / f"{NAME}-tabs.kicad_pcb"
     board.Save(str(src))

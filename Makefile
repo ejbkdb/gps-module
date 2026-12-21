@@ -10,9 +10,9 @@ RUN_IT   = docker run --rm -it -u $(UID_GID) -v $(CURDIR):/work -w /work $(IMAGE
 USB      = -v /dev/bus/usb:/dev/bus/usb --device-cgroup-rule='c 189:* rmw' $(if $(PLUGDEV),--group-add $(PLUGDEV))
 RUN_USB  = docker run --rm -it -u $(UID_GID) $(USB) -v $(CURDIR):/work -w /work $(IMAGE)
 PYOCD    = pyocd
-TARGET   = -t nrf52832
+TARGET   = -t nrf52840
 
-.PHONY: help image shell hw hw-finish panel fw blinky test probe backup flash flash-blinky rtt erase restore-mac kicad clean
+.PHONY: help image shell hw hw-finish fw test flash flash-blinky console probe bootloader erase kicad clean
 
 help:
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-13s %s\n", $$1, $$2}'
@@ -29,35 +29,41 @@ hw: ## Regenerate schematic + PCB, autoroute, ERC/DRC, Gerbers, JLC files, panel
 hw-finish: ## After hand-editing the PCB in KiCad: checks + fab outputs only (no re-route)
 	$(RUN) python3 hardware/gen/build.py finish panel
 
-fw: ## Build the logger firmware and the blinky bring-up test
-	$(RUN) west build -p auto -b rc15/nrf52832 -d build/app firmware/app
-	$(RUN) west build -p auto -b rc15/nrf52832 -d build/blinky firmware/blinky
+fw: ## Build logger + blinky firmware (zephyr.uf2) for rc15/nrf52840
+	$(RUN) west build -p auto -b rc15/nrf52840 -d build/app firmware/app
+	$(RUN) west build -p auto -b rc15/nrf52840 -d build/blinky firmware/blinky
 
 test: ## Host tests: C parsers + phone viewer logic
 	$(RUN) bash -c 'cd software && gcc -std=c11 -Wall -Wextra -Werror rc15.c check.c -o /tmp/check && /tmp/check && node check-phone.cjs'
 
-probe: ## List connected debug probes
+# ---- Everyday programming: USB-C + UF2 drag-and-drop (no probe) ------------
+# Hold SW1 while plugging in USB-C: the board mounts as drive FTHR840BOOT.
+UF2_DRIVE ?= $(firstword $(wildcard /media/$(USER)/FTHR840BOOT /run/media/$(USER)/FTHR840BOOT))
+
+flash: ## Copy the logger UF2 to the FTHR840BOOT drive (hold SW1 while plugging USB)
+	@test -n "$(UF2_DRIVE)" || { echo "FTHR840BOOT drive not mounted: hold SW1 and plug in USB-C"; exit 1; }
+	cp build/app/zephyr/zephyr.uf2 "$(UF2_DRIVE)/" && sync && echo "flashed -> $(UF2_DRIVE)"
+
+flash-blinky: ## Same, bring-up test (LED pulses 1/s)
+	@test -n "$(UF2_DRIVE)" || { echo "FTHR840BOOT drive not mounted: hold SW1 and plug in USB-C"; exit 1; }
+	cp build/blinky/zephyr/zephyr.uf2 "$(UF2_DRIVE)/" && sync && echo "flashed -> $(UF2_DRIVE)"
+
+PORT ?= $(firstword $(wildcard /dev/serial/by-id/usb-ZEPHYR* /dev/ttyACM0))
+console: ## Logger log/console over USB serial (Ctrl-] to quit)
+	docker run --rm -it -u $(UID_GID) --device=$(PORT) $(if $(PLUGDEV),--group-add $(PLUGDEV)) $(shell getent group dialout | cut -d: -f3 | sed 's/^/--group-add /') $(IMAGE) python3 -m serial.tools.miniterm $(PORT) 115200
+
+# ---- One time per board: load the UF2 bootloader over SWD (TP1-TP3) --------
+BOOTLOADER = tools/bootloader/feather_nrf52840_express_bootloader-0.11.0_s140_6.1.1.hex
+probe: ## List connected SWD probes (Raspberry Pi Debug Probe)
 	$(RUN_USB) $(PYOCD) list
 
-backup: ## FIRST THING on a new board: save factory flash + UICR (BLE MAC) to backups/
-	@mkdir -p backups
-	$(RUN_USB) bash tools/swd/backup.sh
+bootloader: ## ONE TIME: erase a blank E73 and load the Adafruit UF2 bootloader via SWD
+	@cd tools/bootloader && sha256sum -c SHA256SUMS
+	$(RUN_USB) $(PYOCD) flash $(TARGET) --erase chip $(BOOTLOADER)
 
-flash-blinky: ## Program the bring-up test (LED pulses 1/s)
-	$(RUN_USB) $(PYOCD) flash $(TARGET) --erase chip build/blinky/zephyr/zephyr.hex
-
-flash: ## Program the logger firmware
-	$(RUN_USB) $(PYOCD) flash $(TARGET) --erase chip build/app/zephyr/zephyr.hex
-
-rtt: ## Live log over SWD (Ctrl-C to quit)
-	$(RUN_USB) $(PYOCD) rtt $(TARGET)
-
-erase: ## Full chip erase / unlock (asks first; run `make backup` before)
-	@read -p "Erase the whole nRF52832 incl. UICR? [y/N] " a && [ "$$a" = y ]
+erase: ## Full chip erase / unlock over SWD (asks first; removes the bootloader too)
+	@read -p "Erase the whole nRF52840 incl. bootloader? [y/N] " a && [ "$$a" = y ]
 	$(RUN_USB) $(PYOCD) erase $(TARGET) --mass
-
-restore-mac: ## Write the backed-up factory BLE MAC back into UICR CUSTOMER[0..1]
-	$(RUN_USB) bash tools/swd/restore-mac.sh
 
 kicad: ## Open the project in the KiCad 10 GUI (X11/XWayland)
 	xhost +SI:localuser:$(shell id -un) >/dev/null 2>&1 || true

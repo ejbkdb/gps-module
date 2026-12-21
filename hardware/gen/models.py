@@ -29,15 +29,6 @@ def box(x0, x1, y0, y1, z0, z1, color):
             f"  coordIndex [ {' '.join('%d, %d, %d, %d, -1,' % f for f in faces)} ] }} }}\n")
 
 
-def bmd350():
-    # Module frame of the footprint: antenna end at -X, 8.65 x 6.4 x 1.5 mm.
-    return [box(-4.325, 4.325, -3.2, 3.2, 0, 0.46, "pcb"),
-            box(-1.05, 4.10, -2.95, 2.95, 0.46, 1.50, "metal"),       # RF shield can
-            box(-3.90, -2.30, -0.55, 0.55, 0.46, 0.95, "dark"),       # chip antenna
-            box(-2.00, -1.40, 1.40, 2.20, 0.46, 0.80, "dark"),        # passives
-            box(-2.00, -1.40, -2.20, -1.40, 0.46, 0.80, "dark")]
-
-
 def jst_ph_2_smt():
     # S2B-PH-SM4-TB: housing 5.9 wide, mating face toward +Y (board edge).
     s = [box(-2.95, 2.95, -1.40, 4.60, 0.0, 4.50, "nylon"),
@@ -59,8 +50,33 @@ def ts1187a():
     return s
 
 
+def e73():
+    # E73-2G4M08S1C: 13 x 18 mm module, shield over the radio, ceramic antenna at +Y.
+    return [box(-6.5, 6.5, -9.0, 9.0, 0, 0.8, "pcb"),
+            box(-5.6, 5.6, -7.4, 5.0, 0.8, 2.2, "metal"),
+            box(-2.6, 2.6, 6.4, 7.6, 0.8, 1.6, "nylon")]      # ceramic chip antenna
+
+
+def sam_m10q():
+    # SAM-M10Q: 15.5 x 15.5 x 6.3 mm; module PCB + shield, ceramic patch on top.
+    return [box(-7.75, 7.75, -7.75, 7.75, 0, 1.0, "pcb"),
+            box(-7.4, 7.4, -7.4, 7.4, 1.0, 2.0, "metal"),
+            box(-6.25, 6.25, -6.25, 6.25, 2.0, 6.0, "nylon"),   # 12.5 mm patch ceramic
+            box(-5.0, 5.0, -5.0, 5.0, 6.0, 6.3, "metal"),       # silvered patch element
+            box(-0.5, 0.5, -0.5, 0.5, 6.3, 6.35, "dark")]
+
+
+def usb_c_hro_31m12():
+    # HRO TYPE-C-31-M-12: shell 8.94 x 7.35 x 3.2 mm, mating face toward +Y.
+    return [box(-4.47, 4.47, -3.6, 3.75, 0.0, 3.2, "metal"),
+            box(-4.0, 4.0, 3.75, 3.8, 0.45, 2.75, "black"),
+            box(-3.4, 3.4, -4.6, -3.6, 0.0, 0.2, "gold")]       # SMD tails
+
+
 MODELS = {
-    "BMD-350": bmd350,
+    "E73-2G4M08S1C": e73,
+    "ublox_SAM-M10Q": sam_m10q,
+    "USB_C_Receptacle_HRO_TYPE-C-31-M-12": usb_c_hro_31m12,
     "JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal": jst_ph_2_smt,
     "SW_Push_1P1T_XKB_TS-1187A": ts1187a,
 }

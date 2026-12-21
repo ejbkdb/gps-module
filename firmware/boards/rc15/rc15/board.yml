@@ -1,5 +1,5 @@
 board:
   name: rc15
-  full_name: "RC15 GPS speed logger (BMD-350 / nRF52832)"
+  full_name: "RC15 B04 GPS speed logger (E73 nRF52840 + SAM-M10Q)"
   socs:
-  - name: nrf52832
+  - name: nrf52840

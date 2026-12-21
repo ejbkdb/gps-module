@@ -1,5 +1,5 @@
 /* RC15 first power-up test: LED pulses once per second, the button lights it
- * solid, and a heartbeat prints over RTT (`make rtt`). GPS stays powered off. */
+ * solid, and a heartbeat prints on the USB serial port. GPS stays powered off. */
 #include <zephyr/kernel.h>
 #include <zephyr/drivers/gpio.h>
 
