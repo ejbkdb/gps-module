@@ -186,6 +186,12 @@ KEEPOUTS = [
     ("GPS_BODY", [(3.0, 11.5), (14.0, 11.5), (14.0, 22.5), (3.0, 22.5)], "F"),
     # No top-layer tracks or vias under the E73 shield.
     ("E73_BODY", [(31.8, 11.4), (39.4, 11.4), (39.4, 22.0), (31.8, 22.0)], "F"),
+    # Keep copper on ALL layers (incl. the inner planes) away from the panel mouse-bite tabs.
+    ("TAB_TOP_1", [(15.5, 0.0), (19.9, 0.0), (19.9, 1.3), (15.5, 1.3)], "all"),
+    ("TAB_TOP_2", [(24.2, 0.0), (27.6, 0.0), (27.6, 1.3), (24.2, 1.3)], "all"),
+    ("TAB_RIGHT", [(40.9, 1.6), (42.2, 1.6), (42.2, 6.0), (40.9, 6.0)], "all"),
+    ("TAB_BOT_1", [(1.8, 25.5), (6.2, 25.5), (6.2, 27.0), (1.8, 27.0)], "all"),
+    ("TAB_BOT_2", [(9.8, 25.5), (14.2, 25.5), (14.2, 27.0), (9.8, 27.0)], "all"),
 ]
 
 SILK = [  # (x, y, text, size, side)
@@ -198,10 +204,17 @@ SILK = [  # (x, y, text, size, side)
 XMAS_TREE = (39.7, 25.65, 1.0, "B")  # (cx, base_y, scale, side) on B.SilkS left of credit text
 TP_LABEL_DY = 1.9   # labels clear of the 1.0 mm test pads
 
-# No panel for B05: single-sided JLC Economic PCBA assembles single boards (>= 10 x 10 mm,
-# 2-piece minimum). The B04 1 x 2 panel set-up is in git tag B04.
-PANEL = None
-PANEL_TABS = []
+# JLC only assembles the SAM-M10Q and E73 with Standard PCBA (Economic shows them as
+# qty 0), and Standard needs >= 70 x 70 mm. So: one board in a 71 x 71 mm frame, and
+# order 2 panels = 2 boards. The 3 mm gap clears the USB-C, which overhangs the bottom edge.
+PANEL = dict(rows=1, cols=1, space=3.0, frame=5.0, size=(71.0, 71.0))
+
+# KiKit tab annotations: (x, y[, width mm]) on the board edge (default 3 mm wide); build.py
+# derives the orientation. Each has a TAB_* keep-out above, >= 0.45 mm wider per side than the
+# tab, so the outer mouse-bite holes clear the copper pours. Top: the pad-free gaps either side
+# of U5. Right: above the E73. Bottom: under the GPS (pads end at y 24.8) and under the E73
+# antenna (copper-free). The left edge is the J1 mouth and the USB-C overhangs x 16-27.
+PANEL_TABS = [(17.7, 0.0), (25.9, 0.0, 2.5), (42.2, 3.8), (4.0, 27.0), (12.0, 27.0), (33.0, 27.0), (39.0, 27.0)]
 
 EXTERNAL = [
     ("Battery", "Adafruit", "1570", "Protected 1S LiPo 100 mAh, JST-PH lead (plugs into J1)",

@@ -2,7 +2,7 @@
 
 A single 42.2 × 27 mm board. A u-blox SAM-M10Q GPS (patch antenna on top) measures ground speed at 10 Hz. An nRF52840 module (Ebyte E73) logs it to flash and serves runs to a phone over Bluetooth. USB-C programs it by drag-and-drop and charges the removable 1S pack.
 
-**Revision B05.** Every SMT part is on top, so JLC can assemble the board one-sided (Economic PCBA); only the battery connector is hand-soldered, on the bottom. The hardware is fully routed and passes ERC/DRC, and both firmware images build. Nothing has been fabricated or powered yet; see "Status". Earlier revisions are in git history; see `docs/HISTORY.md`.
+**Revision B05.** Every SMT part is on top, so JLC assembles the board one-sided (Standard PCBA, one board per 71 × 71 mm panel); only the battery connector is hand-soldered, on the bottom. The hardware is fully routed and passes ERC/DRC, and both firmware images build. Nothing has been fabricated or powered yet; see "Status". Earlier revisions are in git history; see `docs/HISTORY.md`.
 
 ![B05](manufacturing/B05/RC15-B05-iso.png)
 
@@ -29,7 +29,7 @@ make test
 | Command | What it does |
 | --- | --- |
 | `make image` | Builds `rc15-tools` once: KiCad 10.0.8, Freerouting 2.6.0, KiKit 1.8.1, Zephyr 4.5.0 + SDK 1.0.1, pyOCD 0.46.1, OpenOCD, Node. Works offline after that |
-| `make hw` | `design.py` → schematic → placed PCB → autoroute → GND stitching → ERC/DRC with parity → Gerbers, JLC BOM/CPL (top side, J1 excluded), assembly PDF, renders. A break-away panel is built only if `design.PANEL` is set |
+| `make hw` | `design.py` → schematic → placed PCB → autoroute → GND stitching → ERC/DRC with parity → Gerbers, JLC BOM/CPL (top side, J1 excluded), assembly PDF, renders. then the 71 × 71 mm 1-up panel (`design.PANEL`) |
 | `make hw-finish` | Checks and fab outputs only, after you hand-edit the board in KiCad |
 | `make fw` | Builds `zephyr.uf2` for the logger and the blinky test (`rc15/nrf52840`) |
 | `make flash` / `make flash-blinky` | Hold SW1 while plugging in USB-C, then copy the UF2 to the `FTHR840BOOT` drive |
@@ -47,7 +47,7 @@ make test
 | `hardware/gen/build.py` | Pipeline: footprints (including generated E73 and SAM-M10Q), schematic, PCB, routing, checks, fab, panel, assembly drawing |
 | `hardware/gen/models.py` | 3D bodies for parts KiCad ships no model for |
 | `hardware/RC15.*` | Generated KiCad 10 project with a self-contained library (`RC15.pretty`, `RC15.3dshapes`) |
-| `manufacturing/B05/` | Schematic PDF, assembly drawing PDF, renders, Gerbers, `jlc-single/` (gerbers.zip + bom.csv + pos.csv, top side) |
+| `manufacturing/B05/` | Schematic PDF, assembly drawing PDF, renders, Gerbers, `jlc-panel/` (order this: gerbers.zip + bom.csv + pos.csv) and `jlc-single/` |
 | `checks/B05/` | ERC/DRC reports and layer SVGs |
 | `firmware/boards/rc15/` | Zephyr board `rc15/nrf52840`: UF2 layout, USB console, pins |
 | `firmware/app/` | Logger: SAM-M10Q setup + UBX NAV-PVT, flash run log, BLE NUS download, battery cut-off |
@@ -64,7 +64,7 @@ make test
 | Area | State |
 | --- | --- |
 | Schematic / PCB | Done. ERC 0, DRC 0 errors (courtyards on), 0 unconnected, parity OK |
-| Fab files | Done: single board, **one-sided JLC Economic assembly** (35 parts). Every placement was simulated pin by pin against JLC's footprints. J1 hand-soldered. About $159 landed for 2 boards (`docs/COST-B05.md`) |
+| Fab files | Done: `jlc-panel/` holds one board in a 71 × 71 mm frame, for **one-sided JLC Standard assembly** (35 parts). Every placement was simulated pin by pin against JLC's footprints. J1 hand-soldered. Estimate: about $287 landed for 2 boards (`docs/COST-B05.md`) |
 | Firmware | Logger and blinky build with 0 warnings (196 KiB flash, 50 KiB RAM). **Not yet run on hardware** |
 | Host tests | Pass |
 | Sourcing | E73: 238 at JLC. SAM-M10Q: 112 at JLC (~$19.33, the most expensive part) |

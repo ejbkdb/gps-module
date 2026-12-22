@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""JLCPCB cost estimate for RC15 B05: single board, one-sided Economic PCBA.
+"""JLCPCB cost estimate for RC15 B05: one-sided Standard PCBA, one board per 71 x 71 mm panel.
+
+JLC places the SAM-M10Q and E73 only with Standard PCBA (Economic lists them at qty 0),
+and Standard needs >= 70 x 70 mm, so each board sits alone in a 71 x 71 mm frame and the
+order is N panels = N boards (minimum 2).
 
 Prices pulled 2026-12-21: PCB from the live cart.jlcpcb.com/quote calculator (no
 upload), PCBA fees from jlcpcb.com/help/article/pcb-assembly-price (updated
@@ -29,13 +33,18 @@ PRICE = {  # LCSC C-number -> (USD each at the 1-piece break, JLC library class)
 ASSEMBLED = {r: p for r, p in D.PARTS.items() if p.get("lcsc") and p.get("jlc") is not False}
 EXTENDED = sorted({p["lcsc"] for p in ASSEMBLED.values() if PRICE[p["lcsc"]][1] == "ext"})
 
-# Bare PCB, 5 pieces (JLC minimum), 4 layers, 1.0 mm, <= 52 x 52 mm tier.
-PCB = {"lead-free HASL": 7.10, "ENIG (approx.)": 24.10}
+# Bare PCB, 5 panels (JLC minimum), 4 layers, 1.0 mm, <= 102 mm tier, plus the $25
+# engineering fee JLC charges when it classifies the upload as a customer panel.
+PCB = {"lead-free HASL": 13.30 + 25.0, "ENIG (approx.)": 25.70 + 25.0}
 
-ECON_FIXED = {
-    "Setup (one side)": 8.18,
-    "Stencil": 1.53,
-    f"Extended-part loading, $3.07 x {len(EXTENDED)}": 3.07 * len(EXTENDED),
+UNIQUE = len({p["lcsc"] for p in ASSEMBLED.values()})
+STD_FIXED = {  # one side: half of the two-sided setup and stencil quoted for B04
+    "Setup (one side)": 25.56,
+    "Stencil (one side)": 8.21,
+    "Fixtures (2 for 1-29 pcs)": 16.42,
+    "Handling fee (minimum)": 14.93,
+    f"Feeder loading, $1.53 x {UNIQUE} unique parts": 1.53 * UNIQUE,
+    "Confirm placement + packing": 0.95,
 }
 SHIPPING = 25.68                              # DHL, as quoted in the B04 cart
 DUTY = 90.00 / 271.03                         # B04 cart: $90 customs on $271.03 of goods
@@ -51,8 +60,8 @@ def parts_per_board():
 
 def scenario(boards, pcb):
     parts = parts_per_board() * boards + 0.50   # + passive attrition (JLC buys a few spares)
-    assy = 0.0016 * JOINTS * boards + xray(boards)
-    goods = pcb + sum(ECON_FIXED.values()) + assy + parts
+    assy = (0.0016 * JOINTS + 0.48) * boards + xray(boards)   # placement + minimum assembly charge
+    goods = pcb + sum(STD_FIXED.values()) + assy + parts
     duty = goods * DUTY
     return goods, duty, goods + SHIPPING + duty
 
@@ -61,8 +70,8 @@ if __name__ == "__main__":
     print(f"Parts per board: ${parts_per_board():.2f}  (SAM-M10Q + E73 = "
           f"{(PRICE['C5443880'][0] + PRICE['C356849'][0]) / parts_per_board():.0%}); "
           f"{len(ASSEMBLED)} parts placed by JLC, J1 hand-soldered")
-    print(f"Economic PCBA fixed fees per order: ${sum(ECON_FIXED.values()):.2f}")
-    for k, v in ECON_FIXED.items():
+    print(f"Standard PCBA fixed fees per order (one side): ${sum(STD_FIXED.values()):.2f}")
+    for k, v in STD_FIXED.items():
         print(f"   {k:<40} ${v:6.2f}")
     print(f"Shipping ${SHIPPING:.2f}; duty {DUTY:.0%} of goods (both from the B04 cart)\n")
     print(f"{'boards':>6}  {'PCB':<16} {'goods':>8} {'duty':>7} {'landed':>8} {'per board':>10}")

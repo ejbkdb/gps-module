@@ -1,15 +1,15 @@
 # RC15 B05 specification
 
-Source of truth: `hardware/gen/design.py`. B05 is B04 (git tag `B04`) re-laid out so JLC can assemble it **one-sided** with Economic PCBA. The circuit, pin map and firmware are unchanged. Earlier revisions are covered in `docs/HISTORY.md`.
+Source of truth: `hardware/gen/design.py`. B05 is B04 (git tag `B04`) re-laid out so JLC can assemble it **one-sided**. The circuit, pin map and firmware are unchanged. Earlier revisions are covered in `docs/HISTORY.md`.
 
 ## What changed from B04, and why
 
 | B04 | B05 | Why |
 | --- | --- | --- |
-| Power section and connectors on the bottom, 41.4 × 20 mm | **Every SMT part on top**, 42.2 × 27 mm | Two-sided assembly forces Standard PCBA: about $134 of fixed fees, a 70 × 70 mm minimum and a panel. One-sided Economic PCBA has about $31 of fixed fees and takes a single board |
+| Power section and connectors on the bottom, 41.4 × 20 mm | **Every SMT part on top**, 42.2 × 27 mm | One-sided assembly has lower fixed fees (about $95 against $134). Economic PCBA (about $31) turned out to be impossible: JLC places the SAM-M10Q and E73 only with Standard |
 | USB-C on the bottom, legs hand-soldered | **USB-C on top**, between the GPS and the E73, placed and reflowed by JLC (C165948 is an SMT part at JLC, legs included) | Nothing left for JLC to do on the bottom |
 | JST battery connector on the bottom | Still on the bottom, **hand-soldered** (2 pads + 2 tabs) | Keeps the pack under the board. It is the only part not in the JLC BOM/CPL (`jlc=False` in `design.py`) |
-| 1 × 2 break-away panel | **Single board**, no panel | Economic PCBA assembles single boards of 10 × 10 mm or more, with a minimum of 2 |
+| 1 × 2 break-away panel | **One board per 71 × 71 mm panel**; order 2 panels | Standard needs at least 70 × 70 mm and 2 pieces. A 1-up panel gives exactly 2 boards; extra boards cost about $41 each landed |
 | | Board 0.8 mm wider | The USB-C courtyard (10.7 mm) needs the gap between the GPS and E73 courtyards widened from 10.3 mm. The bodies clear by about 0.8 mm each side |
 
 The B03 → B04 changes follow.
@@ -35,7 +35,7 @@ The B03 → B04 changes follow.
 | Parts | 35 on top, all placed by JLC (one-sided Economic PCBA). On the bottom: J1 (hand-soldered) and 6 bare test pads |
 | Routing | Freerouting: 100 vias in all, including 32 GND stitching vias; 332 mm on F.Cu, 323 mm on B.Cu |
 | Checks | ERC 0, DRC 0 errors (courtyard checks on), 0 unconnected, schematic/PCB parity OK. 2 warnings: USB-C silkscreen clipped at the board edge (`checks/B05/`) |
-| JLC files | `manufacturing/B05/jlc-single/` (gerbers.zip, bom.csv and pos.csv: 35 parts, all top). Every part was simulated pad-for-pad against JLC's own footprint at the CPL position and rotation, and all match. Cost: `docs/COST-B05.md` |
+| JLC files | **`manufacturing/B05/jlc-panel/`** (order these): 71 × 71 mm frame with 3 tooling holes, 3 fiducials and 7 mouse-bite tabs, each on copper-free edge with an all-layer keep-out. Bill it as Panel by Customer. `jlc-single/` is the bare board. BOM/CPL: 35 parts, all top. Every part was simulated pad-for-pad against JLC's own footprint at the CPL position and rotation, on both the single board and the panel, and all match. Cost: `docs/COST-B05.md` |
 
 ## Layout (top view)
 

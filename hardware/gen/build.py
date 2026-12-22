@@ -816,7 +816,7 @@ def panel_assembly(panel, outdir):
         ref = fp.GetReference()
         base = ref.split("_")[0]
         p = D.PARTS.get(base)
-        if not p or not p.get("lcsc"):
+        if not p or not p.get("lcsc") or p.get("jlc") is False:
             continue
         c = jlc_centre(fp)
         rot = fp.GetOrientationDegrees()
@@ -838,7 +838,8 @@ def panel_assembly(panel, outdir):
         for (val, fpn, lcsc), refs in groups.items():
             w.writerow([val, ",".join(sorted(refs)), fpn, lcsc])
     n = len({r[0].split("_")[1] for r in rows})
-    assert len(rows) == n * sum(1 for p in D.PARTS.values() if p.get("lcsc")), "panel placement count mismatch"
+    assert len(rows) == n * sum(1 for p in D.PARTS.values() if p.get("lcsc") and p.get("jlc") is not False), \
+        "panel placement count mismatch"
     print(f"panel: {len(rows)} placements on {n} boards")
 
 
@@ -870,6 +871,10 @@ def build_panel():
         fp.SetReference(f"KIKIT_TAB{i + 1}")
         fp.SetPosition(mm(x, y))  # KiKit wants the annotation exactly on the board edge
         fp.SetOrientationDegrees(into_board[edge])
+        if len(tab) > 2:  # KiKit reads the tab width from this text on the annotation
+            for g in fp.GraphicalItems():
+                if isinstance(g, pcbnew.PCB_TEXT) and g.GetText().startswith("KIKIT: width"):
+                    g.SetText(f"KIKIT: width: {tab[2]}mm")
     src = work / f"{NAME}-tabs.kicad_pcb"
     board.Save(str(src))
     panel = work / f"{NAME}-{D.REV}-panel.kicad_pcb"
@@ -879,7 +884,7 @@ def build_panel():
                                f"alternation: {P.get('alternation', 'none')}; renameref: {{orig}}_{{n}}",
                     "--tabs", "annotation",
                     "--cuts", "mousebites; drill: 0.5mm; spacing: 0.8mm; offset: 0mm",
-                    "--framing", f"frame; width: {P['frame']}mm; space: {P['space']}mm; "
+                    "--framing", f"frame; width: {P['frame']}mm; space: {P['space']}mm; cuts: none; "
                                  f"mintotalwidth: {P['size'][0]}mm; maxtotalwidth: {P['size'][0]}mm; "
                                  f"mintotalheight: {P['size'][1]}mm; maxtotalheight: {P['size'][1]}mm",
                     "--tooling", "3hole; hoffset: 2.5mm; voffset: 2.5mm; size: 1.152mm",
