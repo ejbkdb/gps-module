@@ -1,3 +1,3 @@
-# RC15 GPS speed logger (B04)
+# RC15 GPS speed logger (B05)
 config BOARD_RC15
 	select SOC_NRF52840_QIAA

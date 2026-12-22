@@ -1,6 +1,20 @@
-# RC15 B04 specification
+# RC15 B05 specification
 
-Source of truth: `hardware/gen/design.py`. The previous revision B03 (BMD-350 + Flywoo GPS on a cable) is git tag `B03`; see `docs/HISTORY.md`.
+Source of truth: `hardware/gen/design.py`. B05 is B04 (git tag `B04`) re-laid out so JLC can assemble it **one-sided** with Economic PCBA. The circuit, pin map and firmware are unchanged. Earlier revisions are covered in `docs/HISTORY.md`.
+
+## What changed from B04, and why
+
+| B04 | B05 | Why |
+| --- | --- | --- |
+| Power section and connectors on the bottom, 41.4 × 20 mm | **Every SMT part on top**, 42.2 × 27 mm | Two-sided assembly forces Standard PCBA: about $134 of fixed fees, a 70 × 70 mm minimum and a panel. One-sided Economic PCBA has about $31 of fixed fees and takes a single board |
+| USB-C on the bottom, legs hand-soldered | **USB-C on top**, between the GPS and the E73, placed and reflowed by JLC (C165948 is an SMT part at JLC, legs included) | Nothing left for JLC to do on the bottom |
+| JST battery connector on the bottom | Still on the bottom, **hand-soldered** (2 pads + 2 tabs) | Keeps the pack under the board. It is the only part not in the JLC BOM/CPL (`jlc=False` in `design.py`) |
+| 1 × 2 break-away panel | **Single board**, no panel | Economic PCBA assembles single boards of 10 × 10 mm or more, with a minimum of 2 |
+| | Board 0.8 mm wider | The USB-C courtyard (10.7 mm) needs the gap between the GPS and E73 courtyards widened from 10.3 mm. The bodies clear by about 0.8 mm each side |
+
+The B03 → B04 changes follow.
+
+## What changed from B03 to B04
 
 ## What changed from B03, and why
 
@@ -10,43 +24,44 @@ Source of truth: `hardware/gen/design.py`. The previous revision B03 (BMD-350 + 
 | BMD-350 (nRF52832, 2 in stock at JLC) | **Ebyte E73-2G4M08S1C** (nRF52840, 241 in stock) | Stock, plus native USB |
 | SWD connector + debug probe for every flash | **USB-C, UF2 drag-and-drop** (Adafruit bootloader) | Easy programming. SWD is reduced to bare pads, used once to load the bootloader |
 | External charger, unplug the pack | **On-board 100 mA charger from USB-C** + load sharing | Charge in place. The pack stays removable on J1 |
-| All parts on top | **Power section and connectors on the bottom** | Smaller footprint than board + separate GPS |
+| All parts on top | Power section and connectors on the bottom (B04 only; undone in B05) | Smaller footprint than board + separate GPS |
 
 ## Board
 
 | Item | Value |
 | --- | --- |
-| Size | 41.4 × 20.0 mm, 1.0 mm FR-4, 4 layers (F signals + GND pour, In1 GND, In2 3V3, B signals + GND pour) |
+| Size | 42.2 × 27.0 mm, 1.0 mm FR-4, 4 layers (F signals + GND pour, In1 GND, In2 3V3, B signals + GND pour) |
 | Height | ~6.3 mm above the board (GPS patch), ~4.5 mm below (JST-PH) |
-| Parts | 11 on top, 25 on the bottom, 6 bare test pads. JLC needs **two-sided assembly** |
-| Routing | Freerouting: 54 vias, 281 mm on F.Cu, 421 mm on B.Cu, plus 15 GND stitching vias |
-| Checks | ERC 0, DRC 0 (courtyard checks on), 0 unconnected, schematic/PCB parity OK (`checks/B04/`) |
-| Panel | **2 × 2 in 99.5 × 99.5 mm**, JLC's ≤ 100 mm tier. 5 mm frame with rails, fiducials and tooling holes. The bottom row is rotated 180°, so every tab lands on copper-free board edge (`manufacturing/B04/jlc-panel/`, cost in `docs/COST-B04.md`) |
+| Parts | 35 on top, all placed by JLC (one-sided Economic PCBA). On the bottom: J1 (hand-soldered) and 6 bare test pads |
+| Routing | Freerouting: 100 vias in all, including 32 GND stitching vias; 332 mm on F.Cu, 323 mm on B.Cu |
+| Checks | ERC 0, DRC 0 errors (courtyard checks on), 0 unconnected, schematic/PCB parity OK. 2 warnings: USB-C silkscreen clipped at the board edge (`checks/B05/`) |
+| JLC files | `manufacturing/B05/jlc-single/` (gerbers.zip, bom.csv and pos.csv: 35 parts, all top). Every part was simulated pad-for-pad against JLC's own footprint at the CPL position and rotation, and all match. Cost: `docs/COST-B05.md` |
 
 ## Layout (top view)
 
 ```
- +-------------------+---------+----------------------+
- |                   | SW1     | E73 nRF52840         |
- |   SAM-M10Q GPS    | LEDs    | (shield)             |
- |   patch faces up  | Q2      |                      |
- |                   |  ( USB-C on bottom edge )      |
- |  (JST-PH under,   |  ( legs pass through )         |
- |   mouth on left)  |         |  ceramic antenna     |
- +-------------------+---------+----------------------+
- Bottom: charger, power path, LDO, ESD, test pads
+ +--------------------------------------------------------+
+ | charger, Q1, Q4, D3 | ESD, CC resistors | LDO + caps   |  power band (y 0-9)
+ +-------------------+---------+--------------------------+
+ |                   | SW1     | E73 nRF52840             |
+ |   SAM-M10Q GPS    | LEDs    | (shield)                 |
+ |   patch faces up  | Q2      |                          |
+ |  (JST-PH under,   +---------+                          |
+ |   mouth on left)  |  USB-C  |  ceramic antenna         |
+ +-------------------+---------+--------------------------+
+ Bottom: J1 battery connector (hand-soldered), test pads, silkscreen
 ```
 
-- **GPS:** no top-layer copper under the GPS body, and the In1 ground plane is solid under it. u-blox wants a 40–50 mm ground plane; this board's is 41 × 20, the same order as the Flywoo board's. Mount it with the patch facing the sky.
+- **GPS:** no top-layer copper under the GPS body, and the In1 ground plane is solid under it. u-blox wants a 40–50 mm ground plane; this board's is 42 × 27, the same order as the Flywoo board's. Mount it with the patch facing the sky.
 - **E73:** the antenna end sits at the board edge with copper cleared on all layers. Keep the battery and metal away from that end.
 - **Spacing:** the GPS and the BLE antenna are about 20 mm apart. The M10's out-of-band blocking (0 dBm at 1710–3300 MHz) covers 2.4 GHz BLE.
 
-## Connectors (all on the bottom)
+## Connectors
 
 | Ref | Part | Pins | Notes |
 | --- | --- | --- | --- |
-| J2 | USB-C, HRO TYPE-C-31-M-12 (bottom edge) | VBUS, GND, CC1/CC2 to 5.1 k each, D+/D− | USB 2.0 device, sink only. Shell legs are through-hole, so it sits where nothing on top is in the way |
-| J1 | JST S2B-PH-SM4-TB (left edge) | 1 = + (PACK), 2 = − | Adafruit 1570 plugs in directly. Q1 blocks a reversed pack |
+| J2 | USB-C, HRO TYPE-C-31-M-12, top side, bottom edge | VBUS, GND, CC1/CC2 to 5.1 k each, D+/D− | USB 2.0 device, sink only. Placed by JLC |
+| J1 | XUNPU WAFER-PH2.0-2PWB (C3029440), a JST S2B-PH-SM4-TB equivalent; bottom side, left edge | 1 = + (PACK), 2 = − | **Hand-soldered**. Adafruit 1570 plugs in directly. Q1 blocks a reversed pack |
 | TP1–TP3 | Bare pads, 2.54 mm pitch | SWCLK, GND, SWDIO | Pi Debug Probe order. Used once, for the bootloader |
 | TP4–TP6 | Bare pads | RST, 3V3, BAT | Recovery and measurement |
 
@@ -110,18 +125,19 @@ u-blox's "high-performance" mode, a permanent OTP write, is **not** used.
 
 | Part | LCSC | JLC stock | Price | Note |
 | --- | --- | --- | --- | --- |
-| E73-2G4M08S1C | C356849 | 241 | ~$7.75 | Ships blank: load the bootloader once over SWD |
-| SAM-M10Q-00B | C5443880 | 117 | ~$19.51 | Most expensive part |
-| HRO TYPE-C-31-M-12 | C165948 | ~205 k | $0.19 | |
+| E73-2G4M08S1C | C356849 | 238 | ~$7.74 | Ships blank: load the bootloader once over SWD |
+| SAM-M10Q-00B | C5443880 | 112 | ~$19.33 | Most expensive part |
+| HRO TYPE-C-31-M-12 | C165948 | ~202 k | $0.19 | Extended; JLC process "SMT" (legs reflowed) |
+| XUNPU WAFER-PH2.0-2PWB (J1) | C3029440 | | | Order with the boards or separately. JST C295747 is sold out; other PH-2AWT clones are mirrored or pin-swapped, so avoid them |
 | MCP73831T-2ACI/OT | C424093 | ~16 k | $0.77 | TP4054 (C668215, $0.04) is a pin-compatible fallback |
 | USBLC6-2SC6 | C7519 | ~38 k | $0.16 | |
 | B5819W | C8598 | Basic | $0.02 | |
-| R/C/AO3401A/TS-1187A/LEDs | | Basic or large stock | | 10 nF C15195 has low LCSC stock (3.8 k) |
+| R/C/AO3401A/TS-1187A/red LED | | Basic | | Green LED C12624 is Extended ($3.07 loading fee); a Basic green would save that |
 
 ## Needs hardware to confirm
 
-1. **JLC preview, both sides.** Check rotation and polarity of SOT-23 parts, the LEDs, D3, USB-C and J1. The E73 should have its antenna at the bottom-right edge, and the SAM-M10Q pin 1 should be top-left.
-2. **GPS reception** on a 41 × 20 mm ground plane in the car, and 10 Hz output once configured.
+1. **JLC preview (top only).** The placement was simulated pin by pin, but confirm the SOT-23 rotation and polarity, plus the LEDs, D3 and USB-C, in JLC's 3D preview. The E73 antenna should be at the bottom-right edge and SAM-M10Q pin 1 at top-left.
+2. **GPS reception** on a 42 × 27 mm ground plane in the car, and 10 Hz output once configured.
 3. **BLE range** with the E73 at the board edge.
 4. **Charge current, load sharing and LED behaviour.** Check that the pack never feeds VBUS.
 5. **The E73's DC/DC regulator.** Firmware leaves the nRF52840 on its internal LDO because Ebyte doesn't document the inductor. Enabling DC/DC would save about 1 mA once confirmed.

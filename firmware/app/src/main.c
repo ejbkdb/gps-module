@@ -112,7 +112,7 @@ int main(void)
 	}
 	int mv = battery_mv();
 
-	LOG_INF("RC15 B04 logger, VBAT %d mV", mv);
+	LOG_INF("RC15 B05 logger, VBAT %d mV", mv);
 	if (mv < 0 || mv >= LOW_MV) {
 		gps_power(true);
 	} else {

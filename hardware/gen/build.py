@@ -607,7 +607,7 @@ def build_finish():
     shutil.make_archive(str(zp)[:-4], "zip", gdir)
     for side in ("top", "bottom"):
         cli("pcb", "render", "--side", side, "--quality", "high", "-w", "1400", "-h", "1400",
-            "--zoom", "1.05", "-o", str(OUT / f"{NAME}-{D.REV}-{side}.png"), PCB.name)
+            "--zoom", "0.9", "-o", str(OUT / f"{NAME}-{D.REV}-{side}.png"), PCB.name)
     cli("pcb", "render", "--perspective", "--rotate", "-40,0,20", "--quality", "high", "-w", "1600", "-h", "1150",
         "-o", str(OUT / f"{NAME}-{D.REV}-iso.png"), PCB.name)
     cli("pcb", "export", "svg", "--mode-multi", "--fit-page-to-board", "--exclude-drawing-sheet",
@@ -693,18 +693,19 @@ def write_bom():
     import csv
     with open(HW.parent / "docs" / f"BOM-{D.REV}.csv", "w", newline="") as fh:
         w = csv.writer(fh)
-        w.writerow(["Refs", "Qty", "Value", "Manufacturer", "MPN", "LCSC", "Footprint", "Function"])
+        w.writerow(["Refs", "Qty", "Value", "Manufacturer", "MPN", "LCSC", "Footprint", "Assembly", "Function"])
         groups = {}
         for ref, p in D.PARTS.items():
             if ref.startswith("TP"):
                 continue
-            groups.setdefault((p["value"], p["mfr"], p["mpn"], p["lcsc"], fpname(ref)), []).append((ref, p.get("role", "")))
-        for (val, mfr, mpn, lcsc, fpn), items in groups.items():
-            w.writerow([",".join(r for r, _ in items), len(items), val, mfr, mpn, lcsc, fpn, items[0][1]])
+            how = "hand, bottom" if p.get("jlc") is False else "JLC, " + ("bottom" if p.get("side") == "B" else "top")
+            groups.setdefault((p["value"], p["mfr"], p["mpn"], p["lcsc"], fpname(ref), how), []).append((ref, p.get("role", "")))
+        for (val, mfr, mpn, lcsc, fpn, how), items in groups.items():
+            w.writerow([",".join(r for r, _ in items), len(items), val, mfr, mpn, lcsc, fpn, how, items[0][1]])
         w.writerow([])
-        w.writerow(["Off-board", "Qty", "Item", "Manufacturer", "Part", "", "", "Notes / source"])
+        w.writerow(["Off-board", "Qty", "Item", "Manufacturer", "Part", "", "", "", "Notes / source"])
         for what, mfr, part, note, url in D.EXTERNAL:
-            w.writerow([what, 1, what, mfr, part, "", "", f"{note} {url}".strip()])
+            w.writerow([what, 1, what, mfr, part, "", "", "", f"{note} {url}".strip()])
 
 
 
@@ -773,11 +774,25 @@ def kikit_fab(board, outdir):
     import csv
     import pcbnew
     tps = ",".join(r for r in D.PARTS if r.startswith("TP"))
+    # Parts marked jlc=False (connectors the user hand-solders) are dropped from BOM/CPL below.
+    # Passing them to --ignore instead crashes KiKit 1.8 under KiCad 10 (SWIG plot-controller error).
+    skip = {r for r, p in D.PARTS.items() if p.get("jlc") is False}
     subprocess.run(["kikit", "fab", "jlcpcb", "--no-drc", "--assembly", "--schematic", str(SCH),
                     "--field", "LCSC", "--ignore", tps, "--missingError", str(board), str(outdir)], check=True)
     b = pcbnew.LoadBoard(str(board))
     pos = Path(outdir) / "pos.csv"
-    rows = list(csv.reader(open(pos)))
+    rows = [r for r in csv.reader(open(pos)) if r[0] not in skip]
+    bom = Path(outdir) / "bom.csv"
+    brows = []
+    for i, r in enumerate(csv.reader(open(bom))):
+        if i:
+            refs = [d.strip() for d in r[1].split(",") if d.strip() not in skip]
+            if not refs:
+                continue
+            r[1] = ",".join(refs)
+        brows.append(r)
+    with open(bom, "w", newline="") as fh:
+        csv.writer(fh).writerows(brows)
     for r in rows[1:]:
         fp = b.FindFootprintByReference(r[0])
         o, c = fp.GetPosition(), jlc_centre(fp)
@@ -832,6 +847,9 @@ def build_panel():
     (none near the antennas or connector mouths), 3 tooling holes, 3 fiducials."""
     import pcbnew
     P = D.PANEL
+    if not P:
+        print("panel: design.PANEL is None, single board only")
+        return 0
     work = HW.parent / "build" / "panel"
     work.mkdir(parents=True, exist_ok=True)
     board = pcbnew.LoadBoard(str(PCB))

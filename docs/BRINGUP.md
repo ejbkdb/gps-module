@@ -1,4 +1,4 @@
-# Bring-up (B04): power, program, test
+# Bring-up (B05): power, program, test
 
 ## You need
 
@@ -8,6 +8,7 @@
 | Raspberry Pi Debug Probe | **Once per board**, to load the UF2 bootloader into the blank E73 (TP1–TP3) |
 | Adafruit 1570 pack | Running off USB |
 | Multimeter, optional USB power meter | Rails, charge current |
+| Soldering iron, J1 (C3029440 or JST S2B-PH-SM4-TB) | Once: JLC does not fit J1 |
 
 One-time host setup:
 
@@ -18,6 +19,10 @@ make image
 ```bash
 sudo cp tools/udev/99-rc15-probe.rules /etc/udev/rules.d/ && sudo udevadm control --reload && sudo udevadm trigger
 ```
+
+## 0. Fit J1
+
+JLC assembles everything except the battery connector. Solder J1 on the **bottom** side, mouth facing the left board edge: the two signal pads first, then the two mounting tabs. Pad 1 (marked +) is PACK+. Before plugging in a pack, check that its red lead goes to +.
 
 ## 1. Inspect
 

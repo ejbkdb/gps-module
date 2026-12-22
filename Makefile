@@ -24,7 +24,7 @@ image: ## Build the tool container (once; ~13 GB, then fully offline)
 shell: ## Interactive shell with every tool on PATH
 	$(RUN_IT) bash
 
-hw: ## Regenerate schematic + PCB, autoroute, ERC/DRC, Gerbers, JLC files, panel
+hw: ## Regenerate schematic + PCB, autoroute, ERC/DRC, Gerbers, JLC files (+ panel if design.PANEL)
 	$(RUN) python3 hardware/gen/build.py all
 
 hw-finish: ## After hand-editing the PCB in KiCad: checks + fab outputs only (no re-route)

@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""JLCPCB cost estimate for RC15 B04 on the 2 x 2 break-away panel (99.5 x 99.5 mm).
+"""JLCPCB cost estimate for RC15 B05: single board, one-sided Economic PCBA.
 
 Prices pulled 2026-12-21: PCB from the live cart.jlcpcb.com/quote calculator (no
 upload), PCBA fees from jlcpcb.com/help/article/pcb-assembly-price (updated
-2026-10-22), part prices from the LCSC API at the 10-piece break. This is an
-estimate: JLC only gives a binding PCBA quote after a Gerber/BOM/CPL upload.
-Run:  python3 tools/cost/estimate.py [panels_assembled ...]
+2026-10-22), part prices and Basic/Extended class from JLC's component API
+(cart.jlcpcb.com/shoppingCart/smtGood/getComponentDetail). Shipping and duty are
+what the B04 cart showed for this shipment size (DHL, US). This is an estimate:
+JLC only gives a binding PCBA quote after a Gerber/BOM/CPL upload.
+Run:  python3 tools/cost/estimate.py [boards_assembled ...]
 """
 import sys
 from pathlib import Path
@@ -13,71 +15,58 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "hardware" / "gen"))
 import design as D  # noqa: E402
 
-BOARDS_PER_PANEL = D.PANEL["rows"] * D.PANEL["cols"]
-SMD_JOINTS, THT_JOINTS = 162, 4          # counted from hardware/RC15.kicad_pcb
+JOINTS = 242                                  # pads on JLC-placed parts, counted from hardware/RC15.kicad_pcb
 
-PRICE = {  # LCSC C-number -> USD each (10-pc break or nearest)
-    "C356849": 7.5766, "C5443880": 19.0401, "C165948": 0.1888, "C424093": 0.6442, "C7519": 0.1630,
-    "C8598": 0.0239, "C15127": 0.0795, "C82942": 0.0542, "C295747": 0.2044, "C318884": 0.0198,
-    "C12624": 0.0120, "C2286": 0.0077, "C19666": 0.0140, "C1525": 0.0022, "C15195": 0.0036,
-    "C25741": 0.0010, "C25744": 0.0010, "C25905": 0.0008, "C11702": 0.0010, "C25117": 0.0010,
+PRICE = {  # LCSC C-number -> (USD each at the 1-piece break, JLC library class)
+    "C356849": (7.7438, "ext"), "C5443880": (19.3293, "ext"), "C165948": (0.1860, "ext"),
+    "C424093": (0.7586, "ext"), "C7519": (0.1614, "ext"), "C82942": (0.0538, "ext"), "C12624": (0.0118, "ext"),
+    "C8598": (0.0235, "basic"), "C15127": (0.0788, "basic"), "C318884": (0.0196, "basic"),
+    "C2286": (0.0076, "basic"), "C19666": (0.0139, "basic"), "C1525": (0.0022, "basic"),
+    "C15195": (0.0036, "basic"), "C25741": (0.0009, "basic"), "C25744": (0.0009, "basic"),
+    "C25905": (0.0008, "basic"), "C11702": (0.0010, "basic"), "C25117": (0.0010, "basic"),
 }
 
-# Bare PCB, 5 panels (JLC minimum), 4 layers, 1.0 mm, 99.5 x 99.5 mm.
-PCB = {
-    "single-PCB tier, lead-free HASL": 13.30,
-    "single-PCB tier, ENIG": 25.70,
-    "billed as panel, ENIG (+$25 eng.)": 49.40,
-}
+ASSEMBLED = {r: p for r, p in D.PARTS.items() if p.get("lcsc") and p.get("jlc") is not False}
+EXTENDED = sorted({p["lcsc"] for p in ASSEMBLED.values() if PRICE[p["lcsc"]][1] == "ext"})
 
-# Standard PCBA (required for two-sided), per order.
-STD_FIXED = {
-    "Setup, two sides": 51.12,
-    "Stencil, two sides": 16.42,
-    "Fixtures (2 for 1-29 pcs)": 16.42,
-    "Handling fee (minimum)": 14.93,
-    "Feeder loading, $1.53 x unique parts": 1.53 * len({p["lcsc"] for p in D.PARTS.values() if p.get("lcsc")}),
-    "Hand soldering, per order (USB-C shell legs)": 3.58,
-    "Confirm placement": 0.45,
-    "Packing": 0.50,
+# Bare PCB, 5 pieces (JLC minimum), 4 layers, 1.0 mm, <= 52 x 52 mm tier.
+PCB = {"lead-free HASL": 7.10, "ENIG (approx.)": 24.10}
+
+ECON_FIXED = {
+    "Setup (one side)": 8.18,
+    "Stencil": 1.53,
+    f"Extended-part loading, $3.07 x {len(EXTENDED)}": 3.07 * len(EXTENDED),
 }
-PER_BOARD_ASSY = {
-    "SMT placement $0.0016/joint": 0.0016 * SMD_JOINTS,
-    "THT hand soldering $0.0164/joint": 0.0164 * THT_JOINTS,
-    "Minimum assembly charge": 0.48,
-}
+SHIPPING = 25.68                              # DHL, as quoted in the B04 cart
+DUTY = 90.00 / 271.03                         # B04 cart: $90 customs on $271.03 of goods
 
 
-def xray(boards):  # LGA/castellated modules trigger X-ray: $1.64 (1-10), $0.82 (11-50)
+def xray(boards):  # LGA / castellated modules trigger X-ray: $1.64 (1-10), $0.82 (11-50)
     return sum(1.64 if i < 10 else 0.82 for i in range(boards))
 
 
 def parts_per_board():
-    return sum(PRICE[p["lcsc"]] for p in D.PARTS.values() if p.get("lcsc"))
+    return sum(PRICE[p["lcsc"]][0] for p in ASSEMBLED.values())
 
 
-def scenario(panels):
-    boards = panels * BOARDS_PER_PANEL
-    parts = parts_per_board() * boards * 1.02          # ~2 % attrition on passives, rounded up
-    fixed = sum(STD_FIXED.values())
-    assy = sum(PER_BOARD_ASSY.values()) * boards + xray(boards)
-    rows = []
-    for name, pcb in PCB.items():
-        total = pcb + fixed + assy + parts
-        rows.append((name, pcb, total, total / boards))
-    return boards, fixed, assy, parts, rows
+def scenario(boards, pcb):
+    parts = parts_per_board() * boards + 0.50   # + passive attrition (JLC buys a few spares)
+    assy = 0.0016 * JOINTS * boards + xray(boards)
+    goods = pcb + sum(ECON_FIXED.values()) + assy + parts
+    duty = goods * DUTY
+    return goods, duty, goods + SHIPPING + duty
 
 
 if __name__ == "__main__":
-    print(f"Parts per board: ${parts_per_board():.2f}  "
-          f"(SAM-M10Q ${PRICE['C5443880']:.2f} + E73 ${PRICE['C356849']:.2f} = "
-          f"{(PRICE['C5443880'] + PRICE['C356849']) / parts_per_board():.0%})")
-    print(f"Standard PCBA fixed fees per order: ${sum(STD_FIXED.values()):.2f}")
-    for k, v in STD_FIXED.items():
-        print(f"   {k:<46} ${v:7.2f}")
-    for panels in [int(a) for a in sys.argv[1:]] or [1, 2, 5]:
-        boards, fixed, assy, parts, rows = scenario(panels)
-        print(f"\n{panels} panel(s) assembled = {boards} boards  "
-              f"(assembly/X-ray ${assy:.2f}, parts ${parts:.2f}; shipping not included)")
-        for name, pcb, total, each in rows:
-            print(f"   PCB {name:<36} ${pcb:6.2f}   total ${total:7.2f}   ${each:6.2f}/board")
+    print(f"Parts per board: ${parts_per_board():.2f}  (SAM-M10Q + E73 = "
+          f"{(PRICE['C5443880'][0] + PRICE['C356849'][0]) / parts_per_board():.0%}); "
+          f"{len(ASSEMBLED)} parts placed by JLC, J1 hand-soldered")
+    print(f"Economic PCBA fixed fees per order: ${sum(ECON_FIXED.values()):.2f}")
+    for k, v in ECON_FIXED.items():
+        print(f"   {k:<40} ${v:6.2f}")
+    print(f"Shipping ${SHIPPING:.2f}; duty {DUTY:.0%} of goods (both from the B04 cart)\n")
+    print(f"{'boards':>6}  {'PCB':<16} {'goods':>8} {'duty':>7} {'landed':>8} {'per board':>10}")
+    for boards in [int(a) for a in sys.argv[1:]] or [2, 3, 4, 5]:
+        for name, pcb in PCB.items():
+            goods, duty, landed = scenario(boards, pcb)
+            print(f"{boards:>6}  {name:<16} ${goods:7.2f} ${duty:6.2f} ${landed:7.2f} ${landed / boards:9.2f}")

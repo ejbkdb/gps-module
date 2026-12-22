@@ -1,16 +1,16 @@
 ** Drc report for RC15.kicad_pcb **
-** Created on 2026-12-22T06:17:36 **
+** Created on 2026-12-22T06:45:55 **
 ** Report includes: Errors, Warnings **
 
 ** Found 2 DRC violations **
 [silk_edge_clearance]: Silkscreen clipped by board edge
     Rule: board setup constraints silk; warning
-    @(140.9000 mm, 120.0000 mm): Segment on Edge.Cuts
-    @(116.8000 mm, 119.0000 mm): Segment of J2 on B.Silkscreen
+    @(141.7000 mm, 127.0000 mm): Segment on Edge.Cuts
+    @(117.3000 mm, 126.0000 mm): Segment of J2 on F.Silkscreen
 [silk_edge_clearance]: Silkscreen clipped by board edge
     Rule: board setup constraints silk; warning
-    @(140.9000 mm, 120.0000 mm): Segment on Edge.Cuts
-    @(126.2000 mm, 119.0000 mm): Segment of J2 on B.Silkscreen
+    @(141.7000 mm, 127.0000 mm): Segment on Edge.Cuts
+    @(126.7000 mm, 126.0000 mm): Segment of J2 on F.Silkscreen
 
 ** Found 0 unconnected pads **
 

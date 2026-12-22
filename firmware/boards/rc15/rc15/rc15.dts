@@ -1,5 +1,5 @@
 /*
- * RC15 B04: Ebyte E73-2G4M08S1C (nRF52840) + u-blox SAM-M10Q.
+ * RC15 B05: Ebyte E73-2G4M08S1C (nRF52840) + u-blox SAM-M10Q.
  * Flash layout and LED/button pins follow the Adafruit Feather nRF52840
  * UF2 bootloader so its released hex runs unchanged.
  */
@@ -11,7 +11,7 @@
 #include "rc15-pinctrl.dtsi"
 
 / {
-	model = "RC15 B04 GPS speed logger";
+	model = "RC15 B05 GPS speed logger";
 	compatible = "rc15,rc15-nrf52840";
 
 	aliases {

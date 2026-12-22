@@ -1,4 +1,4 @@
-/* RC15 B04 pin map: see hardware/gen/design.py (E73 pads). */
+/* RC15 B05 pin map: see hardware/gen/design.py (E73 pads). */
 &pinctrl {
 	uart0_default: uart0_default {
 		group1 {
