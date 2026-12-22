@@ -121,7 +121,7 @@ PARTS = {
     "C5": dict(**C10N, at=(24.4, 10.2, 90), pins=two("3V3", "GPS_GATE"), role="Slew C: V_IO ramp > 83 us"),
     # ===================== BOTTOM =====================
     "J2": dict(value="USB-C", mpn="TYPE-C-31-M-12", mfr="HRO", lcsc="C165948", fp=FP_USBC,
-               at=(21.5, 16, 0), side="B", pins=USBC_PINS, role="USB 2.0 + 5 V in (programming, charging)"),
+               at=(21.5, 17, 0), side="B", pins=USBC_PINS, role="USB 2.0 + 5 V in (programming, charging)"),
     "R9": dict(**R(*R5K1), at=(18, 9.6, 0), side="B", pins=two("CC1", "GND"), role="CC1 sink pull-down"),
     "R10": dict(**R(*R5K1), at=(25, 9.6, 0), side="B", pins=two("CC2", "GND"), role="CC2 sink pull-down"),
     "U5": dict(value="USBLC6-2SC6", mpn="USBLC6-2SC6", mfr="ST", lcsc="C7519", fp=FP_SOT236,
@@ -129,22 +129,22 @@ PARTS = {
                pins={"1": ("IO1", "USB_DP"), "2": ("GND", "GND"), "3": ("IO2", "USB_DN"),
                      "4": ("IO2", "USB_DN"), "5": ("VBUS", "VBUS"), "6": ("IO1", "USB_DP")},
                role="USB ESD"),
-    "C10": dict(**C47U, at=(21.5, 5.8, 0), side="B", pins=two("VBUS", "GND"), role="VBUS / charger input"),
+    "C10": dict(**C47U, at=(9.4, 5.9, 0), side="B", pins=two("VBUS", "GND"), role="VBUS / charger input"),
     "U4": dict(value="MCP73831", mpn="MCP73831T-2ACI/OT", mfr="Microchip", lcsc="C424093", fp=FP_SOT235,
                at=(13.2, 5, 0), side="B",
                pins={"1": ("STAT", "CHG_N"), "2": ("VSS", "GND"), "3": ("VBAT", "BAT"),
                      "4": ("VDD", "VBUS"), "5": ("PROG", "PROG")},
                role="1S Li-ion charger, 4.20 V"),
     "R8": dict(**R(*R10K), at=(13.2, 7.9, 0), side="B", pins=two("PROG", "GND"), role="Charge current 1000/10k = 100 mA"),
-    "C11": dict(**C47U, at=(3.5, 6, 0), side="B", pins=two("BAT", "GND"), role="Charger output"),
+    "C11": dict(**C47U, at=(16.1, 5.9, 90), side="B", pins=two("BAT", "GND"), role="Charger output"),
     "Q1": dict(value="AO3401A", mpn="AO3401A", mfr="AOS", lcsc="C15127", fp=FP_SOT23,
                at=(13.2, 11, 0), side="B", pins={"1": ("G", "GND"), "2": ("S", "BAT"), "3": ("D", "PACK")},
                role="Battery reverse-polarity protection"),
-    "J1": dict(value="BATT JST-PH", mpn="S2B-PH-SM4-TB(LF)(SN)", mfr="JST", lcsc="C295747", fp=FP_PH2,
+    "J1": dict(value="BATT PH2.0", mpn="WAFER-PH2.0-2PWB", mfr="XUNPU", lcsc="C3029440", fp=FP_PH2,
                at=(5, 13.5, 90), side="B",
                pins={"1": ("+", "PACK"), "2": ("-", "GND"), "MP": ("MP", "GND")},
                pintypes={"1": "power_out", "2": "power_out"},
-               role="Battery: Adafruit 1570 JST-PH lead"),
+               role="Battery: Adafruit 1570 JST-PH lead (PH 2.0 clone; JST C295747 sold out)"),
     "Q4": dict(value="AO3401A", mpn="AO3401A", mfr="AOS", lcsc="C15127", fp=FP_SOT23,
                at=(13.2, 15, 0), side="B", pins={"1": ("G", "VBUS"), "2": ("S", "VSYS"), "3": ("D", "BAT")},
                role="Load sharing: battery -> VSYS only without USB"),
@@ -165,7 +165,7 @@ PARTS = {
     "C9": dict(**C100N, at=(36.6, 7, 0), side="B", pins=two("VSENSE", "GND"), role="SAADC sample cap"),
     "C6": dict(**C47U, at=(10.4, 1.3, 0), side="B", pins=two("V_GPS", "GND"), role="GPS VCC bulk"),
     "C7": dict(**C100N, at=(13, 1.3, 0), side="B", pins=two("V_GPS", "GND"), role="GPS VCC decoupling"),
-    "C8": dict(**C100N, at=(17.8, 4.2, 0), side="B", pins=two("3V3", "GND"), role="GPS V_BCKP"),
+    "C8": dict(**C100N, at=(19.0, 4.2, 0), side="B", pins=two("3V3", "GND"), role="GPS V_BCKP"),
     "R3": dict(**R(*R470), at=(25, 4.2, 0), side="B", pins=two("MCU_TX", "GPS_RXD"), role="UART TX series"),
     # Test pads (bottom, bare). SWCLK / GND / SWDIO on 2.54 mm = Pi Debug Probe order.
     "TP1": dict(value="SWCLK", fp=FP_TP, at=(29.1, 11, 0), side="B", pins={"1": ("1", "SWDCLK")}),
@@ -184,24 +184,36 @@ KEEPOUTS = [
     ("GPS_BODY", [(3.0, 4.5), (14.0, 4.5), (14.0, 15.5), (3.0, 15.5)], "F"),
     # No top-layer tracks or vias under the E73 shield.
     ("E73_BODY", [(31.0, 4.4), (38.6, 4.4), (38.6, 15.0), (31.0, 15.0)], "F"),
+    # Keep copper on ALL layers (incl. the inner planes) away from the panel mouse-bite tabs.
+    ("TAB_TOP_L", [(1.6, 0.0), (6.4, 0.0), (6.4, 1.5), (1.6, 1.5)], "all"),
+    ("TAB_TOP_R", [(14.0, 0.0), (18.0, 0.0), (18.0, 1.3), (14.0, 1.3)], "all"),
+    ("TAB_BOT_L", [(1.6, 18.5), (6.4, 18.5), (6.4, 20.0), (1.6, 20.0)], "all"),
 ]
 
 SILK = [  # (x, y, text, size, side)
-    (21.5, 15.0, f"RC15 {REV}", 0.7, "F"),
-    (5.0, 19.2, "BATT", 0.6, "B"),
+    (21.5, 16.0, f"RC15 {REV}", 0.7, "F"),
+    (5.0, 18.6, "BATT", 0.6, "B"),
+    (32.4, 15.10, "made by", 0.65, "B"),
+    (32.4, 16.55, "GRAHAM AND", 0.70, "B"),
+    (32.4, 18.00, "GARRETT", 0.70, "B"),
 ]
-TP_LABEL_DY = 1.5   # labels below the test pads
+XMAS_TREE = (38.9, 18.65, 1.0, "B")  # (cx, base_y, scale, side) on B.SilkS left of credit text
+TP_LABEL_DY = 1.9   # labels clear of the 1.0 mm test pads
 
-# Break-away panel sized to JLC's cheapest standard PCB tier (<= 100 x 100 mm):
-# 2 x 2 boards in JLC's <= 100 x 100 mm tier: 2 mm gaps, 5 mm frame, padded to 99.5 x 99.5
-# (margin for the outline width). The bottom row is rotated 180 deg so facing edges are
+# Break-away panel: 1 x 2 boards so JLC's minimum of 2 assembled panels = 4 boards. Padded to
+# 72 x 72 mm, above Standard PCBA's 70 x 70 minimum and inside the <= 100 x 100 mm PCB tier.
+# Previous 2 x 2 layout (8 boards at the 2-panel minimum):
+# 2 x 2 boards in JLC's <= 100 x 100 mm tier: 4 mm gaps (clears facing USB-C overhangs),
+# 5 mm frame, padded to 99.5 x 99.5. The bottom row is rotated 180 deg so facing edges are
 # antenna keep-out <-> the empty strip under J1: every tab lands on copper-free board edge.
-PANEL = dict(rows=2, cols=2, space=2.0, frame=5.0, size=(99.5, 99.5), alternation="rows")
+PANEL = dict(rows=2, cols=1, space=2.0, hspace=2.0, vspace=5.0, frame=5.0, size=(72.0, 72.0), alternation="rows")
 
-# KiKit tab annotations on the edge: away from USB-C/JST mouths and both antennas.
+# KiKit tab annotations on the edge: away from USB-C/JST mouths, C6/C7, D3 and E73 pads.
 # No side tabs (the right edge has E73 lands 0.3 mm from the edge, the left edge is the J1 mouth).
-# Top-edge tabs go to the frame; bottom-edge tabs meet the rotated row's bottom edge.
-PANEL_TABS = [(6.0, 0.0, 90), (12.0, 0.0, 90), (4.0, 20.0, 270), (9.0, 20.0, 270), (34.0, 20.0, 270)]
+# Top-edge tabs go to the frame; bottom-edge tabs MUST be symmetric around x = BOARD_W / 2 (20.7 mm)
+# so they meet the 180°-rotated row directly across the gap: 4.0 <-> 37.4 (both copper-free).
+# (x, y) points on the board edge; build.py derives KiKit's orientation from the edge.
+PANEL_TABS = [(4.0, 0.0), (16.0, 0.0), (4.0, 20.0), (37.4, 20.0)]
 
 EXTERNAL = [
     ("Battery", "Adafruit", "1570", "Protected 1S LiPo 100 mAh, JST-PH lead (plugs into J1)",

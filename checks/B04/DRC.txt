@@ -1,8 +1,16 @@
 ** Drc report for RC15.kicad_pcb **
-** Created on 2026-12-22T03:39:22 **
+** Created on 2026-12-22T06:17:36 **
 ** Report includes: Errors, Warnings **
 
-** Found 0 DRC violations **
+** Found 2 DRC violations **
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; warning
+    @(140.9000 mm, 120.0000 mm): Segment on Edge.Cuts
+    @(116.8000 mm, 119.0000 mm): Segment of J2 on B.Silkscreen
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; warning
+    @(140.9000 mm, 120.0000 mm): Segment on Edge.Cuts
+    @(126.2000 mm, 119.0000 mm): Segment of J2 on B.Silkscreen
 
 ** Found 0 unconnected pads **
 
@@ -13,9 +21,6 @@
     - Track endpoint not centered on via
     - Tuning profile track geometries
     - Footprint doesn't match symbol's footprint filters
-    - Silkscreen clearance
-    - Silkscreen clipped by solder mask
-    - Silkscreen clipped by board edge
     - Footprint component type doesn't match footprint pads
     - Footprint not found in libraries
     - Footprint doesn't match copy in library

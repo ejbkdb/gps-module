@@ -98,7 +98,7 @@ def build_e73():
           '  (fp_line (start -6.5 5.6) (end 6.5 5.6) (stroke (width 0.1) (type dash)) (layer "F.Fab"))',
           '  (fp_text user "ANT" (at 0 7.3 0) (layer "F.Fab") (effects (font (size 0.8 0.8) (thickness 0.12))))',
           '  (fp_text user "${REFERENCE}" (at 0 -1 0) (layer "F.Fab") (effects (font (size 1.2 1.2) (thickness 0.18))))',
-          '  (fp_circle (center 7.6 5.03) (end 7.75 5.03) (stroke (width 0.25) (type default)) (fill yes) (layer "F.SilkS"))',
+          '  (fp_circle (center 6.0 6.2) (end 6.15 6.2) (stroke (width 0.25) (type default)) (fill yes) (layer "F.SilkS"))',
           '  (fp_line (start -6.65 9.15) (end 6.65 9.15) (stroke (width 0.12) (type default)) (layer "F.SilkS"))']
     for n, (x, y, w, h) in sorted(e73_pads().items()):
         t.append(f'  (pad "{n}" smd rect (at {f(x)} {f(y)}) (size {w} {h}) (layers "F.Cu" "F.Paste" "F.Mask"))')
@@ -260,7 +260,7 @@ def build_sch():
 # Project file (design rules + net classes)
 # --------------------------------------------------------------------------
 def build_pro():
-    classes = [{"name": n, "track_width": w, "clearance": c, "via_diameter": 0.45, "via_drill": 0.2,
+    classes = [{"name": n, "track_width": w, "clearance": c, "via_diameter": 0.50, "via_drill": 0.3,
                 "microvia_diameter": 0.3, "microvia_drill": 0.1, "diff_pair_width": 0.15,
                 "diff_pair_gap": 0.15, "diff_pair_via_gap": 0.25, "wire_width": 6, "bus_width": 12,
                 "line_style": 0, "pcb_color": "rgba(0, 0, 0, 0.000)", "schematic_color": "rgba(0, 0, 0, 0.000)",
@@ -276,11 +276,11 @@ def build_pro():
                       "min_via_diameter": 0.4, "min_through_hole_diameter": 0.2, "min_silk_clearance": 0.0,
                       "min_text_height": 0.6, "min_text_thickness": 0.1, "min_microvia_diameter": 0.2,
                       "min_microvia_drill": 0.1, "solder_mask_to_copper_clearance": 0.0},
-            "rule_severities": {"silk_overlap": "ignore", "silk_over_copper": "ignore",
-                                "silk_edge_clearance": "ignore", "text_height": "warning",
+            "rule_severities": {"silk_overlap": "warning", "silk_over_copper": "warning",
+                                "silk_edge_clearance": "warning", "text_height": "warning",
                                 "lib_footprint_mismatch": "ignore", "lib_footprint_issues": "ignore",
                                 "footprint_filters_mismatch": "ignore", "footprint_symbol_mismatch": "warning"},
-            "track_widths": [0.0, 0.15, 0.2, 0.3, 0.5], "via_dimensions": [{"diameter": 0.0, "drill": 0.0}, {"diameter": 0.45, "drill": 0.2}]}},
+            "track_widths": [0.0, 0.15, 0.2, 0.3, 0.5], "via_dimensions": [{"diameter": 0.0, "drill": 0.0}, {"diameter": 0.50, "drill": 0.3}]}},
         "net_settings": {"classes": classes, "meta": {"version": 4},
                          "netclass_patterns": [{"netclass": "Power", "pattern": "/" + n} for n in sorted(D.POWER_NETS)]},
         "erc": {"rule_severities": {"lib_symbol_issues": "ignore", "lib_symbol_mismatch": "ignore",
@@ -330,6 +330,43 @@ def poly_zone(board, layer_or_set, pts, net=None, rule=False, priority=0, name="
         z.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_ALWAYS)
     board.Add(z)
     return z
+
+
+def draw_xmas_tree(board, cx, base_y, scale=1.0, side="B"):
+    """Draw a simple filled silkscreen Christmas tree (trunk, 3 tiers, 5-point star)."""
+    import pcbnew
+    layer = pcbnew.B_SilkS if side == "B" else pcbnew.F_SilkS
+
+    def add_poly(pts):
+        s = pcbnew.PCB_SHAPE(board)
+        s.SetShape(pcbnew.SHAPE_T_POLY)
+        s.SetLayer(layer)
+        s.SetFilled(True)
+        s.SetWidth(pcbnew.FromMM(0.08))
+        ol = s.GetPolyShape()
+        ol.NewOutline()
+        for dx, dy in pts:
+            p = mm(cx + dx * scale, base_y + dy * scale)
+            ol.Append(p.x, p.y)
+        board.Add(s)
+
+    # Trunk
+    add_poly([(-0.28, 0.0), (0.28, 0.0), (0.28, -0.68), (-0.28, -0.68)])
+    # Three tiered boughs (single crisp silhouette)
+    add_poly([
+        (-1.45, -0.65), (1.45, -0.65), (0.62, -1.62),
+        (1.15, -1.62), (0.45, -2.52), (0.82, -2.52),
+        (0.0, -3.55),
+        (-0.82, -2.52), (-0.45, -2.52), (-1.15, -1.62),
+        (-0.62, -1.62),
+    ])
+    # 5-point star topper
+    star = []
+    for i in range(10):
+        ang = math.radians(-90 + i * 36)
+        rr = 0.46 if i % 2 == 0 else 0.20
+        star.append((rr * math.cos(ang), -3.88 + rr * math.sin(ang)))
+    add_poly(star)
 
 
 def build_pcb():
@@ -413,7 +450,9 @@ def build_pcb():
     poly_zone(board, pcbnew.In2_Cu, full, net("/3V3"))
     for name, pts, which in D.KEEPOUTS:
         ls = pcbnew.LSET()
-        for l in ((pcbnew.F_Cu,) if which == "F" else (pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu)):
+        layers = (pcbnew.F_Cu,) if which == "F" else (
+            (pcbnew.F_Cu, pcbnew.B_Cu) if which == "FB" else (pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu))
+        for l in layers:
             ls.AddLayer(l)
         poly_zone(board, ls, pts, rule=True, name=name)
 
@@ -428,6 +467,8 @@ def build_pcb():
         board.Add(t)
     for x, y, text, size, side in D.SILK:
         silk(x, y, text, size, pcbnew.B_SilkS if side == "B" else pcbnew.F_SilkS, side == "B")
+    if hasattr(D, "XMAS_TREE"):
+        draw_xmas_tree(board, *D.XMAS_TREE)
     # Battery polarity next to the actual J1 pads (they move when the part is flipped).
     j1 = board.FindFootprintByReference("J1")
     if j1:
@@ -452,7 +493,7 @@ def build_pcb():
 # --------------------------------------------------------------------------
 # Autoroute with Freerouting via Specctra DSN/SES
 # --------------------------------------------------------------------------
-def stitch(board, pitch=2.5, drill=0.2, size=0.45, gap=0.25):
+def stitch(board, pitch=2.5, drill=0.3, size=0.50, gap=0.25):
     """GND stitching vias on a grid wherever they clear every pad, track, via,
     keep-out and the board edge by `gap`. Ties the F/B pours to In1 and gives
     both antennas a well-connected ground."""
@@ -668,11 +709,83 @@ def write_bom():
 
 
 
+# Where JLC's library footprint has its origin, in OUR footprint's local frame (mm).
+# Fitted pad-by-pad against the EasyEDA/JLC footprints of the LCSC parts (2026-12-21):
+#   C356849 E73: 43 pads, residual 0.26 mm (our castellation lands run 0.5 mm past the edge)
+#   C165948 USB-C: 14 pads, 0.06 mm;  C3029440 XUNPU PH2.0 (J1): 4 pads, 0.025 mm
+#   C5443880 SAM-M10Q: 20 pads, origin identical (not listed). Symmetric parts: origin = ours.
+JLC_ORIGIN = {
+    "E73-2G4M08S1C": (0.0, -1.939),
+    "USB_C_Receptacle_HRO_TYPE-C-31-M-12": (-0.007, -1.571),
+    "JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal": (0.0, 0.025),  # C3029440
+}
+_LIBFP = {}
+
+# Extra CPL rotation so JLC's library footprint lands pin-for-pin on ours. Found by
+# simulating JLC's own footprints (EasyEDA data) at every 90 deg step and requiring each
+# JLC pin n to land on our pad n (2026-12-21). KiCad draws SOT-23-x with the pin rows
+# vertical; JLC draws them horizontal. All other RC15 parts need 0.
+JLC_ROT = {"SOT-23": 180, "SOT-23-5": 270, "SOT-23-6": 270}
+
+
+def _to_board(fp, lx, ly):
+    """Map a point from the library footprint frame (mm) to the board (internal units)
+    the way KiCad places footprints: a flipped (bottom) footprint is mirrored in y first,
+    then everything is rotated by the orientation (y down, CCW positive). Verified to
+    0.0000 mm against every bottom-side pad of RC15 B04."""
+    import math
+    import pcbnew
+    if fp.IsFlipped():
+        ly = -ly
+    t = math.radians(fp.GetOrientationDegrees())
+    x = lx * math.cos(t) + ly * math.sin(t)
+    y = -lx * math.sin(t) + ly * math.cos(t)
+    o = fp.GetPosition()
+    return pcbnew.VECTOR2I(o.x + pcbnew.FromMM(x), o.y + pcbnew.FromMM(y))
+
+
+def jlc_centre(fp):
+    """Board position of JLC's footprint origin for this placed footprint, i.e. the
+    Mid X/Y the CPL must give. Refuses to guess: the transform is checked against
+    every uniquely numbered pad and must reproduce them within 0.01 mm."""
+    import pcbnew
+    name = str(fp.GetFPID().GetLibItemName())
+    if name not in JLC_ORIGIN:
+        return fp.GetPosition()
+    if name not in _LIBFP:
+        _LIBFP[name] = pcbnew.FootprintLoad(str(PRETTY), name)
+    nums = [p.GetNumber() for p in _LIBFP[name].Pads()]
+    lib = {p.GetNumber(): p.GetPosition() for p in _LIBFP[name].Pads() if nums.count(p.GetNumber()) == 1}
+    worst = 0.0
+    for p in fp.Pads():
+        if p.GetNumber() in lib:
+            l = lib[p.GetNumber()]
+            g = _to_board(fp, pcbnew.ToMM(l.x), pcbnew.ToMM(l.y))
+            worst = max(worst, pcbnew.ToMM((g - p.GetPosition()).EuclideanNorm()))
+    if worst > 0.01:
+        raise SystemExit(f"{fp.GetReference()}: footprint transform check failed ({worst:.3f} mm)")
+    return _to_board(fp, *JLC_ORIGIN[name])
+
+
 def kikit_fab(board, outdir):
-    """JLCPCB gerbers + BOM + CPL via KiKit (applies its JLC rotation table)."""
+    """JLCPCB gerbers + BOM + CPL via KiKit (applies its JLC rotation table), then move
+    each CPL centre from our footprint origin to JLC's footprint origin (see jlc_centre)."""
+    import csv
+    import pcbnew
     tps = ",".join(r for r in D.PARTS if r.startswith("TP"))
     subprocess.run(["kikit", "fab", "jlcpcb", "--no-drc", "--assembly", "--schematic", str(SCH),
                     "--field", "LCSC", "--ignore", tps, "--missingError", str(board), str(outdir)], check=True)
+    b = pcbnew.LoadBoard(str(board))
+    pos = Path(outdir) / "pos.csv"
+    rows = list(csv.reader(open(pos)))
+    for r in rows[1:]:
+        fp = b.FindFootprintByReference(r[0])
+        o, c = fp.GetPosition(), jlc_centre(fp)
+        r[1] = f"{float(r[1]) + pcbnew.ToMM(c.x - o.x):.2f}"
+        r[2] = f"{float(r[2]) - pcbnew.ToMM(c.y - o.y):.2f}"
+        r[4] = f"{(float(r[4]) + JLC_ROT.get(str(fp.GetFPID().GetLibItemName()), 0)) % 360:.2f}"
+    with open(pos, "w", newline="") as fh:
+        csv.writer(fh).writerows(rows)
 
 
 def panel_assembly(panel, outdir):
@@ -682,6 +795,7 @@ def panel_assembly(panel, outdir):
     import csv
     import pcbnew
     b = pcbnew.LoadBoard(str(panel))
+    ao = b.GetDesignSettings().GetAuxOrigin()
     rows, groups = [], {}
     for fp in b.GetFootprints():
         ref = fp.GetReference()
@@ -689,9 +803,15 @@ def panel_assembly(panel, outdir):
         p = D.PARTS.get(base)
         if not p or not p.get("lcsc"):
             continue
-        c = fp.GetPosition()
-        rows.append([ref, f"{pcbnew.ToMM(c.x):.2f}", f"{-pcbnew.ToMM(c.y):.2f}",
-                     "T" if fp.GetLayer() == pcbnew.F_Cu else "B", f"{fp.GetOrientationDegrees() % 360:.2f}"])
+        c = jlc_centre(fp)
+        rot = fp.GetOrientationDegrees()
+        if fp.GetLayer() == pcbnew.B_Cu:
+            rot = 180 - rot  # match KiKit/JLCPCB MirrorBottom convention
+        rot += JLC_ROT.get(str(fp.GetFPID().GetLibItemName()), 0)
+        # KiKit plots the panel Gerbers relative to the panel's aux origin (its top-left
+        # corner), so the CPL must use the same origin or JLC sees parts off the board.
+        rows.append([ref, f"{pcbnew.ToMM(c.x - ao.x):.2f}", f"{-pcbnew.ToMM(c.y - ao.y):.2f}",
+                     "T" if fp.GetLayer() == pcbnew.F_Cu else "B", f"{rot % 360:.2f}"])
         groups.setdefault((p["value"], f"{NAME}:{fpname(base)}", p["lcsc"]), []).append(ref)
     with open(outdir / "pos.csv", "w", newline="") as fh:
         w = csv.writer(fh)
@@ -716,18 +836,28 @@ def build_panel():
     work.mkdir(parents=True, exist_ok=True)
     board = pcbnew.LoadBoard(str(PCB))
     tablib = next(Path("/opt/kikit/lib").glob("python3*/site-packages/kikit/resources/kikit.pretty"))
-    for i, (x, y, rot) in enumerate(D.PANEL_TABS):
+    # KiKit builds the tab on the edge its arrow points AWAY from (verified on the B04
+    # panel: an outward-pointing arrow on the top edge produced a tab on the bottom edge).
+    # So the arrow must point into the board: top edge -> down, bottom -> up, etc.
+    into_board = {"top": 270, "bottom": 90, "left": 0, "right": 180}
+    for i, tab in enumerate(D.PANEL_TABS):
+        x, y = tab[:2]
+        edge = ("top" if y == 0 else "bottom" if y == D.BOARD_H else
+                "left" if x == 0 else "right" if x == D.BOARD_W else None)
+        if edge is None:
+            raise SystemExit(f"PANEL_TABS {tab}: must lie on the board edge")
         fp = pcbnew.FootprintLoad(str(tablib), "Tab")
         board.Add(fp)
         fp.SetFPID(pcbnew.LIB_ID("kikit", "Tab"))
         fp.SetReference(f"KIKIT_TAB{i + 1}")
         fp.SetPosition(mm(x, y))  # KiKit wants the annotation exactly on the board edge
-        fp.SetOrientationDegrees(rot)
+        fp.SetOrientationDegrees(into_board[edge])
     src = work / f"{NAME}-tabs.kicad_pcb"
     board.Save(str(src))
     panel = work / f"{NAME}-{D.REV}-panel.kicad_pcb"
     subprocess.run(["kikit", "panelize",
-                    "--layout", f"grid; rows: {P['rows']}; cols: {P['cols']}; space: {P['space']}mm; "
+                    "--layout", f"grid; rows: {P['rows']}; cols: {P['cols']}; hspace: {P.get('hspace', P['space'])}mm; "
+                               f"vspace: {P.get('vspace', P['space'])}mm; "
                                f"alternation: {P.get('alternation', 'none')}; renameref: {{orig}}_{{n}}",
                     "--tabs", "annotation",
                     "--cuts", "mousebites; drill: 0.5mm; spacing: 0.8mm; offset: 0mm",
