@@ -1,8 +1,0 @@
-(footprint "SOT23-3_Q1" (version 20211014) (generator rc15) (layer "F.Cu") (attr smd)
-(fp_text reference "REF**" (at 0 -0.35) (layer "F.Fab") hide (effects (font (size 0.45 0.45) (thickness 0.08))))
-(fp_text value "AO3401A" (at 0 0.35) (layer "F.Fab") hide (effects (font (size 0.45 0.45) (thickness 0.08))))
-(fp_rect (start -1.5 -1.5) (end 1.5 1.5) (layer "F.Fab") (width 0.08) (fill none))
-(pad "1" smd rect (at -0.95 1.1) (size 0.65 1.1) (layers "F.Cu" "F.Mask" "F.Paste") )
-(pad "2" smd rect (at 0.95 1.1) (size 0.65 1.1) (layers "F.Cu" "F.Mask" "F.Paste") )
-(pad "3" smd rect (at 0 -1.1) (size 0.65 1.1) (layers "F.Cu" "F.Mask" "F.Paste") )
-)

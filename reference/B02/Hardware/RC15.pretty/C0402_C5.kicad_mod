@@ -1,7 +1,0 @@
-(footprint "C0402_C5" (version 20211014) (generator rc15) (layer "F.Cu") (attr smd)
-(fp_text reference "REF**" (at 0 -0.35) (layer "F.Fab") hide (effects (font (size 0.45 0.45) (thickness 0.08))))
-(fp_text value "1uF 25V X5R" (at 0 0.35) (layer "F.Fab") hide (effects (font (size 0.45 0.45) (thickness 0.08))))
-(fp_rect (start -0.25 -0.5) (end 0.25 0.5) (layer "F.Fab") (width 0.08) (fill none))
-(pad "1" smd rect (at 0 -0.5) (size 0.58 0.55) (layers "F.Cu" "F.Mask" "F.Paste") )
-(pad "2" smd rect (at 0 0.5) (size 0.58 0.55) (layers "F.Cu" "F.Mask" "F.Paste") )
-)

@@ -1,6 +1,6 @@
 # RC15 B04 specification
 
-Source of truth: `hardware/gen/design.py`. B03 (BMD-350 + Flywoo GPS on a cable) is kept as git tag `B03`; its files are in `docs/B03-SPEC.md`, `manufacturing/B03/` and `checks/B03/`.
+Source of truth: `hardware/gen/design.py`. The previous revision B03 (BMD-350 + Flywoo GPS on a cable) is git tag `B03`; see `docs/HISTORY.md`.
 
 ## What changed from B03, and why
 

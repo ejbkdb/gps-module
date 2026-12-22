@@ -1,7 +1,5 @@
 # Bring-up (B04): power, program, test
 
-For B03 (BMD-350 + Flywoo), see `git show B03:docs/BRINGUP.md`.
-
 ## You need
 
 | Item | When |

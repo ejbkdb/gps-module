@@ -1,7 +1,7 @@
 # RC15: every tool runs inside the pinned rc15-tools container.
 # `make help` lists targets. Nothing here needs KiCad/Zephyr on the host.
 
-IMAGE   ?= rc15-tools:b03
+IMAGE   ?= rc15-tools
 UID_GID := $(shell id -u):$(shell id -g)
 PLUGDEV := $(shell getent group plugdev | cut -d: -f3)
 RUN      = docker run --rm -u $(UID_GID) -v $(CURDIR):/work -w /work $(IMAGE)
@@ -12,7 +12,7 @@ RUN_USB  = docker run --rm -it -u $(UID_GID) $(USB) -v $(CURDIR):/work -w /work 
 PYOCD    = pyocd
 TARGET   = -t nrf52840
 
-.PHONY: help image shell hw hw-finish fw test flash flash-blinky console probe bootloader erase kicad clean
+.PHONY: help image shell hw hw-finish fw test flash flash-blinky console probe bootloader erase kicad dist clean
 
 help:
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-13s %s\n", $$1, $$2}'
@@ -69,6 +69,12 @@ kicad: ## Open the project in the KiCad 10 GUI (X11/XWayland)
 	xhost +SI:localuser:$(shell id -un) >/dev/null 2>&1 || true
 	docker run --rm -it -u $(UID_GID) -e DISPLAY -v /tmp/.X11-unix:/tmp/.X11-unix \
 	  -v $(CURDIR):/work -w /work/hardware $(IMAGE) kicad RC15.kicad_pro
+
+dist: ## Zip the committed tree (no build outputs, no local files) into build/
+	@git diff --quiet && git diff --cached --quiet || { echo "Uncommitted changes: commit first"; exit 1; }
+	@mkdir -p build
+	git archive --format=zip --prefix=rc15/ -o build/rc15-$$(git describe --tags --always --dirty).zip HEAD
+	@ls -la build/rc15-*.zip
 
 clean: ## Remove build outputs (not the committed fab files)
 	rm -rf build

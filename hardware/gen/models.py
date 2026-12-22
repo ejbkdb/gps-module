@@ -1,7 +1,7 @@
 """Simple VRML bodies for parts whose 3D model KiCad 10.0.8 does not ship.
 
-Dimensions come from the manufacturer drawings (BMD-350: UBX-19033354 Fig. 3;
-JST PH SMT side entry; XKB TS-1187A). They are envelopes for renders and
+Dimensions come from the manufacturer drawings (Ebyte E73 user manual v1.9,
+u-blox SAM-M10Q data sheet, HRO TYPE-C-31-M-12, JST PH SMT side entry, XKB TS-1187A). They are envelopes for renders and
 clearance checks, not detailed models. Coordinates are footprint mm (y down,
 z up from the board). KiCad reads VRML in 0.1-inch units.
 """
