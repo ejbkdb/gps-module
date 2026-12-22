@@ -10,6 +10,7 @@ RUN_IT   = docker run --rm -it -u $(UID_GID) -v $(CURDIR):/work -w /work $(IMAGE
 USB      = -v /dev/bus/usb:/dev/bus/usb --device-cgroup-rule='c 189:* rmw' $(if $(PLUGDEV),--group-add $(PLUGDEV))
 RUN_USB  = docker run --rm -it -u $(UID_GID) $(USB) -v $(CURDIR):/work -w /work $(IMAGE)
 PYOCD    = pyocd
+REV     := $(shell sed -n 's/^REV = "\(.*\)"/\1/p' hardware/gen/design.py)
 TARGET   = -t nrf52840
 
 .PHONY: help image shell hw hw-finish fw test flash flash-blinky console probe bootloader erase kicad dist clean
@@ -73,7 +74,7 @@ kicad: ## Open the project in the KiCad 10 GUI (X11/XWayland)
 dist: ## Zip the committed tree (no build outputs, no local files) into build/
 	@git diff --quiet && git diff --cached --quiet || { echo "Uncommitted changes: commit first"; exit 1; }
 	@mkdir -p build
-	git archive --format=zip --prefix=rc15/ -o build/rc15-$$(git describe --tags --always --dirty).zip HEAD
+	git archive --format=zip --prefix=rc15/ -o build/rc15-$(REV)-$$(git rev-parse --short HEAD).zip HEAD
 	@ls -la build/rc15-*.zip
 
 clean: ## Remove build outputs (not the committed fab files)
