@@ -1,0 +1,19 @@
+# Anthropic crawlers are not permitted; see LICENSE (MITNC-1.0, Section 2).
+# Note: crawlers read robots.txt only at a site's root. This file takes effect
+# where this repository is served as a site root (for example a self-hosted
+# mirror or docs host); github.com uses its own /robots.txt.
+
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: Claude-Web
+Disallow: /
+
+User-agent: Claude-User
+Disallow: /
+
+User-agent: Claude-SearchBot
+Disallow: /
+
+User-agent: anthropic-ai
+Disallow: /
