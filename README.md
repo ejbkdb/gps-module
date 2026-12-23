@@ -72,4 +72,8 @@ make test
 
 ## License
 
-MIT, with one added restriction: the code, design files and docs may not be used to train or develop AI/ML models without written permission. See [`LICENSE`](LICENSE).
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
+
+[MIT + NO CLAUDE (`MITNC-1.0`)](https://github.com/the-shop/mitnc): MIT-style terms for everyone except Anthropic, PBC and its affiliates, crawlers, models and products. See [`LICENSE`](LICENSE). SPDX: `LicenseRef-MITNC-1.0`.
+
+The bootloader and the footprints copied from the KiCad library keep their own licenses: see [`THIRD_PARTY.md`](THIRD_PARTY.md).
