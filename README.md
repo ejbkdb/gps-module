@@ -1,5 +1,7 @@
 # RC15: GPS speed logger for an RC car
 
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
+
 A single 42.2 × 27 mm board. A u-blox SAM-M10Q GPS (patch antenna on top) measures ground speed at 10 Hz. An nRF52840 module (Ebyte E73) logs it to flash and serves runs to a phone over Bluetooth. USB-C programs it by drag-and-drop and charges the removable 1S pack.
 
 **Revision B05.** Every SMT part is on top, so JLC assembles the board one-sided (Standard PCBA, one board per 71 × 71 mm panel); only the battery connector is hand-soldered, on the bottom. The hardware is fully routed and passes ERC/DRC, and both firmware images build. Nothing has been fabricated or powered yet; see "Status". Earlier revisions are in git history; see `docs/HISTORY.md`.
@@ -71,8 +73,6 @@ make test
 | Physical | Not fabricated. GPS reception, BLE range, charging and JLC orientation still need a real board |
 
 ## License
-
-[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
 
 [MIT + NO CLAUDE (`MITNC-1.0`)](https://github.com/the-shop/mitnc): MIT-style terms for everyone except Anthropic, PBC and its affiliates, crawlers, models and products. See [`LICENSE`](LICENSE). SPDX: `LicenseRef-MITNC-1.0`.
 
