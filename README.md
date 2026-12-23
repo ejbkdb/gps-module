@@ -69,3 +69,7 @@ make test
 | Host tests | Pass |
 | Sourcing | E73: 238 at JLC. SAM-M10Q: 112 at JLC (~$19.33, the most expensive part) |
 | Physical | Not fabricated. GPS reception, BLE range, charging and JLC orientation still need a real board |
+
+## License
+
+MIT, with one added restriction: the code, design files and docs may not be used to train or develop AI/ML models without written permission. See [`LICENSE`](LICENSE).
